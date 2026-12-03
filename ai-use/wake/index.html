@@ -348,6 +348,11 @@ header{padding-bottom:6px;border-bottom:0}
 .draftnote{margin:0 0 18px;padding:9px 14px;border:1px dashed var(--s2);border-radius:3px;font-size:13px;color:var(--ink-2);background:var(--surface)}
 .draftnote p{margin:0} .draftnote p+p{margin-top:6px}
 .draftnote strong{color:var(--s2t)}
+/* Text inside a box takes the box's width; text between boxes keeps the reading width style.css gives prose (p, .note,
+   ul: 68ch). Owner, 3 December 2026: "Yes, apply", to "Let text inside boxes use the box's width, and keep text between
+   boxes at reading width?". The boxes: the cards and tiles of every page, and the AI-wake page's entries of works
+   (li.wk), whose text this site's styles may set since the page is assembled into it. */
+.card p,.card ul,.card ol,.card dl,.tiles p,li.wk p{max-width:none}
 /* the bar: the front page, the group "By field" with its fields, then two single links; it wraps between them, never
    inside one.
    It stays in view while scrolling (owner, 30 November 2026: "best if the menu above the top line is persistent so it
@@ -949,7 +954,7 @@ header{padding-bottom:6px;border-bottom:0}
   <p><strong>Readings can be wrong.</strong> Each classification is a judgement made by reading the paper. Corrections are welcome; <a href="https://kimballmartin.github.io/">get in touch</a>.</p>
 </details></section>
 
-<footer class="foot"><p>A study directed by <a href="https://kimballmartin.github.io/">Kimball Martin</a> using Claude. Corpus: every new preprint in 28 arXiv mathematics categories from January 2026 to 30 November 2026, read from the arXiv source of its first version. A companion page follows <a href="../math/index.html">AI use in arXiv mathematics papers</a>. Corrections, references and discussion of each manuscript of OpenAI&rsquo;s October 6 release are collected by an independent community effort, <a href="https://mathcommunity.github.io/oai-math-revised/">oai-math-revised</a>. Page generated 3 December 2026.</p></footer>
+<footer class="foot"><p>A study directed by <a href="https://kimballmartin.github.io/">Kimball Martin</a> using Claude. Corpus: every new preprint in 28 arXiv mathematics categories from January 2026 to 30 November 2026, read from the arXiv source of its first version. A companion page follows <a href="../math/index.html">AI use in arXiv mathematics papers</a>. Corrections, references and discussion of each manuscript of OpenAI&rsquo;s October 6 release are collected by an independent community effort, <a href="https://mathcommunity.github.io/oai-math-revised/">oai-math-revised</a>. Page generated 3 December 2026.</p><p>Another record of AI-produced mathematics: <a href="https://vibemathed.com/">VibeMathed</a>, a community-curated list of problems solved with AI.</p></footer>
 </div><div class="view" data-view="both" hidden>
 
 <section>
@@ -1906,7 +1911,7 @@ header{padding-bottom:6px;border-bottom:0}
   <p><strong>Readings can be wrong.</strong> Each classification is a judgement made by reading the paper. Corrections are welcome; <a href="https://kimballmartin.github.io/">get in touch</a>.</p>
 </details></section>
 
-<footer class="foot"><p>A study directed by <a href="https://kimballmartin.github.io/">Kimball Martin</a> using Claude. Corpus: every new preprint in 28 arXiv mathematics categories from January 2026 to 30 November 2026, read from the arXiv source of its first version. A companion page follows <a href="../math/index.html">AI use in arXiv mathematics papers</a>. Corrections, references and discussion of each manuscript of OpenAI&rsquo;s October 6 release are collected by an independent community effort, <a href="https://mathcommunity.github.io/oai-math-revised/">oai-math-revised</a>. Page generated 3 December 2026.</p></footer>
+<footer class="foot"><p>A study directed by <a href="https://kimballmartin.github.io/">Kimball Martin</a> using Claude. Corpus: every new preprint in 28 arXiv mathematics categories from January 2026 to 30 November 2026, read from the arXiv source of its first version. A companion page follows <a href="../math/index.html">AI use in arXiv mathematics papers</a>. Corrections, references and discussion of each manuscript of OpenAI&rsquo;s October 6 release are collected by an independent community effort, <a href="https://mathcommunity.github.io/oai-math-revised/">oai-math-revised</a>. Page generated 3 December 2026.</p><p>Another record of AI-produced mathematics: <a href="https://vibemathed.com/">VibeMathed</a>, a community-curated list of problems solved with AI.</p></footer>
 </div><div class="view" data-view="hexagon" hidden>
 
 <section>
@@ -2427,7 +2432,7 @@ header{padding-bottom:6px;border-bottom:0}
   <p><strong>Readings can be wrong.</strong> Each classification is a judgement made by reading the work. Corrections are welcome; <a href="https://kimballmartin.github.io/">get in touch</a>.</p>
 </details></section>
 
-<footer class="foot"><p>A study directed by <a href="https://kimballmartin.github.io/">Kimball Martin</a> using Claude. Corpus: every work published on Hexagon with an identifier from September 2026 to November 2026, read from its Hexagon record and the source of its first version. A companion page follows <a href="../math/index.html">AI use in arXiv mathematics papers</a>. Corrections, references and discussion of each manuscript of OpenAI&rsquo;s October 6 release are collected by an independent community effort, <a href="https://mathcommunity.github.io/oai-math-revised/">oai-math-revised</a>. Page generated 3 December 2026.</p></footer>
+<footer class="foot"><p>A study directed by <a href="https://kimballmartin.github.io/">Kimball Martin</a> using Claude. Corpus: every work published on Hexagon with an identifier from September 2026 to November 2026, read from its Hexagon record and the source of its first version. A companion page follows <a href="../math/index.html">AI use in arXiv mathematics papers</a>. Corrections, references and discussion of each manuscript of OpenAI&rsquo;s October 6 release are collected by an independent community effort, <a href="https://mathcommunity.github.io/oai-math-revised/">oai-math-revised</a>. Page generated 3 December 2026.</p><p>Another record of AI-produced mathematics: <a href="https://vibemathed.com/">VibeMathed</a>, a community-curated list of problems solved with AI.</p></footer>
 </div></div>
 <script id="page-data" type="application/json">{"months":[{"s":"Jan","l":"January 2026","N":3510,"r":0,"o":0,"p":"0.00","to":""},{"s":"Feb","l":"February 2026","N":3440,"r":0,"o":0,"p":"0.00","to":""},{"s":"Mar","l":"March 2026","N":4327,"r":0,"o":0,"p":"0.00","to":""},{"s":"Apr","l":"April 2026","N":4076,"r":0,"o":0,"p":"0.00","to":""},{"s":"May","l":"May 2026","N":4285,"r":0,"o":0,"p":"0.00","to":""},{"s":"Jun","l":"June 2026","N":4880,"r":0,"o":3,"p":"0.06","to":""},{"s":"Jul","l":"July 2026","N":5209,"r":0,"o":10,"p":"0.19","to":""},{"s":"Aug","l":"August 2026","N":5824,"r":0,"o":19,"p":"0.33","to":""},{"s":"Sep","l":"September 2026","N":8246,"r":0,"o":29,"p":"0.35","to":""},{"s":"Oct","l":"October 2026","N":8739,"r":87,"o":33,"p":"1.37","to":""},{"s":"Nov","l":"November 2026","N":8837,"r":92,"o":27,"p":"1.35","to":""}]}</script>
 <script>

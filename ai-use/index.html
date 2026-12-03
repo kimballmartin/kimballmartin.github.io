@@ -208,6 +208,11 @@ dl.cats.areas dt{flex:0 0 230px;font-family:var(--sans);font-size:13px}
 .draftnote{margin:0 0 18px;padding:9px 14px;border:1px dashed var(--s2);border-radius:3px;font-size:13px;color:var(--ink-2);background:var(--surface)}
 .draftnote p{margin:0} .draftnote p+p{margin-top:6px}
 .draftnote strong{color:var(--s2t)}
+/* Text inside a box takes the box's width; text between boxes keeps the reading width style.css gives prose (p, .note,
+   ul: 68ch). Owner, 3 December 2026: "Yes, apply", to "Let text inside boxes use the box's width, and keep text between
+   boxes at reading width?". The boxes: the cards and tiles of every page, and the AI-wake page's entries of works
+   (li.wk), whose text this site's styles may set since the page is assembled into it. */
+.card p,.card ul,.card ol,.card dl,.tiles p,li.wk p{max-width:none}
 /* the bar: the front page, the group "By field" with its fields, then two single links; it wraps between them, never
    inside one.
    It stays in view while scrolling (owner, 30 November 2026: "best if the menu above the top line is persistent so it
@@ -507,6 +512,14 @@ h3.sub{font-family:var(--serif);font-size:19px;font-weight:600;color:var(--ink);
 .indetail{margin:52px 0 0}
 .indetail h2{display:flex;align-items:center;gap:16px;margin:0 0 6px}
 .indetail h2::after{content:"";flex:1;height:1px;background:var(--rule)}
+/* Line breaking, a progressive enhancement (a browser without text-wrap keeps its own). Prose and every other paragraph
+   or list item avoid a last line of one or two words (pretty). Card captions, the note on a month's listing, and from
+   tablet width up the notes between boxes, which run one to a few lines there, get lines of even length (balance; a
+   browser balances only a short paragraph, Chrome up to six lines, and wraps a longer one as before). Notes inside a
+   card keep pretty, at the card's width. Owner, 3 December 2026 ("Yes, apply"). */
+p,li{text-wrap:pretty}
+.ccap,.mnote{text-wrap:balance}
+@media (min-width:641px){.note:not(.card .note){text-wrap:balance}}
 </style>
 <style>
 /* The month tabs over By field (owner, 1 December 2026: "add tabs next to the current month tab for the 2 previous
@@ -559,7 +572,9 @@ html:not(.fjs) .mtabs [aria-selected="false"]{display:none}
   </div>
 </section>
 
-<footer class="foot"><p>A study directed by <a href="https://kimballmartin.github.io/">Kimball Martin</a> using Claude. Page generated 3 December 2026.</p></footer>
+<p class="note" style="margin:56px 0 0">See also Epoch AI&rsquo;s trackers of acknowledged AI use in <a href="https://epoch.ai/data/arxiv">mathematics preprints</a> and <a href="https://epoch.ai/data/ai-research-use">across fields</a>, which measure it by a different method.</p>
+
+<footer class="foot" style="margin-top:18px"><p>A study directed by <a href="https://kimballmartin.github.io/">Kimball Martin</a> using Claude. Page generated 3 December 2026.</p></footer>
 </div>
 <script>
 (function(){
