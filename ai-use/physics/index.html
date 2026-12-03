@@ -1,0 +1,1215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI use in arXiv physics papers</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#EDEEF0; --surface:#FBFBFC; --surface-2:#F2F4F6;
+  --ink:#131820; --ink-2:#454E5A; --muted:#6E7884; --rule:#D3D6DC; --rule-soft:#E2E5EA;
+  --grid:#E6E9ED;
+  --s1:#2a78d6; --s2:#eb6834; --s3:#1baf7a; --s4:#a8380f; --neg:#c0392b; --red:#b02a1c;
+  --t1:#0b5e40; --t2:#1baf7a; --t3:#86d4b3; --t4:#7d8894; --t5:#e3e6ea;
+  --s1t:#236bc4; --s2t:#c24a17; --s3t:#0f7e56; --s4t:#a8380f;   /* the line colours as text, 4.5:1 on the card */
+  --b0:#DDE1E6; --b1:#C0C7CF; --b2:#98A2AD; --b3:#eb6834; --b4:#a8380f;
+  --shadow:0 1px 2px rgba(19,24,32,.05), 0 8px 24px -18px rgba(19,24,32,.35);
+  --serif:"Newsreader",Georgia,"Times New Roman",serif;
+  --sans:"IBM Plex Sans","Helvetica Neue",Arial,sans-serif;
+  --mono:"IBM Plex Mono",SFMono-Regular,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0F1318; --surface:#161B22; --surface-2:#1C222A;
+    --ink:#E4E8ED; --ink-2:#B6BEC8; --muted:#8A939F; --rule:#29303A; --rule-soft:#212831;
+    --grid:#242B34;
+    --s1:#3987e5; --s2:#e2703f; --s3:#2bb080; --s4:#ffc9a8; --neg:#e0796a; --red:#e8836f;
+    --s1t:#3987e5; --s2t:#e2703f; --s3t:#2bb080; --s4t:#ffc9a8;
+    --t1:#9be6c4; --t2:#199e70; --t3:#1e5c46; --t4:#5A6674; --t5:#2A313B;
+    --b0:#2A313B; --b1:#3D4650; --b2:#5A6674; --b3:#e2703f; --b4:#b8542c;
+    --shadow:0 1px 2px rgba(0,0,0,.4), 0 10px 28px -20px rgba(0,0,0,.9);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0F1318; --surface:#161B22; --surface-2:#1C222A;
+  --ink:#E4E8ED; --ink-2:#B6BEC8; --muted:#8A939F; --rule:#29303A; --rule-soft:#212831;
+  --grid:#242B34;
+  --s1:#3987e5; --s2:#e2703f; --s3:#2bb080; --s4:#ffc9a8; --neg:#e0796a; --red:#e8836f;
+  --s1t:#3987e5; --s2t:#e2703f; --s3t:#2bb080; --s4t:#ffc9a8;
+  --t1:#9be6c4; --t2:#199e70; --t3:#1e5c46; --t4:#5A6674; --t5:#2A313B;
+  --b0:#2A313B; --b1:#3D4650; --b2:#5A6674; --b3:#e2703f; --b4:#b8542c;
+  --shadow:0 1px 2px rgba(0,0,0,.4), 0 10px 28px -20px rgba(0,0,0,.9);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased}
+.wrap{max-width:940px;margin:0 auto;padding:0 24px 80px}
+a{color:var(--s1t)}
+header{padding:52px 0 28px;border-bottom:1px solid var(--rule)}
+.eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 16px}
+h1{font-family:var(--serif);font-weight:600;font-size:clamp(30px,4.6vw,46px);line-height:1.08;letter-spacing:-.015em;margin:0 0 14px;text-wrap:balance}
+.stand{font-family:var(--serif);font-size:19px;line-height:1.5;color:var(--ink-2);max-width:62ch;margin:0}
+/* A card linking the companion page, first in the header (the ai-use and ai-wake pages link each other this way) */
+header:has(> .companion){padding-top:28px}
+.companion{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:16px;align-items:center;margin:0 0 34px;padding:11px 16px 12px;background:var(--surface);border:1px solid var(--rule);border-left:3px solid var(--s1);border-radius:3px;box-shadow:var(--shadow);color:var(--ink);text-decoration:none}
+.companion:hover,.companion:focus-visible{border-color:var(--s1)}
+.companion:focus-visible{outline:2px solid var(--s1);outline-offset:2px}
+.companion-k{grid-column:1;font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.companion-t{grid-column:1;font-family:var(--serif);font-size:19px;font-weight:600;line-height:1.25;color:var(--s1t)}
+.companion:hover .companion-t,.companion:focus-visible .companion-t{text-decoration:underline}
+.companion-d{grid-column:1;font-size:13px;line-height:1.45;color:var(--ink-2);margin-top:2px}
+.companion-go{grid-column:2;grid-row:1 / span 3;font-size:22px;line-height:1;color:var(--s1t)}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--rule);border:1px solid var(--rule);border-radius:3px;margin-top:30px;overflow:hidden}
+.tile{background:var(--surface);padding:15px 18px}
+@media (max-width:640px){.tiles{grid-template-columns:1fr}}
+.tile dt{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 5px}
+.tile dd{margin:0;font-family:var(--mono);font-size:23px;font-variant-numeric:tabular-nums;color:var(--ink);line-height:1.15;white-space:nowrap;display:flex;flex-wrap:wrap;align-items:center;column-gap:12px}
+.tile dd small{flex-basis:100%;display:block;font-family:var(--sans);font-size:12px;color:var(--muted);letter-spacing:0;margin-top:3px;white-space:normal}
+section{padding-top:46px}
+h2{font-family:var(--serif);font-weight:600;font-size:25px;line-height:1.25;margin:0 0 5px;letter-spacing:-.01em;text-wrap:balance}
+.note{color:var(--muted);font-size:14px;margin:0 0 20px;max-width:68ch}
+p{max-width:68ch}
+ul{max-width:68ch;padding-left:20px}
+li{margin:4px 0}
+.card{background:var(--surface);border:1px solid var(--rule);border-radius:3px;box-shadow:var(--shadow);padding:18px 20px 12px}
+.cardnote{font-size:13px;color:var(--ink-2);margin:0 0 10px;font-family:var(--sans)}
+.chartwrap{overflow-x:auto}
+.tile.c-s1 .big{color:var(--s1t)} .tile.c-s2 .big{color:var(--s2t)} .tile.c-s3 .big{color:var(--s3t)} .tile.c-s4 .big{color:var(--s4t)}
+.spk{display:block;width:96px;height:26px;overflow:visible;color:var(--ink-2)}
+.c-s1 .spk{color:var(--s1)} .c-s2 .spk{color:var(--s2)} .c-s3 .spk{color:var(--s3)} .c-s4 .spk{color:var(--s4)}
+.spk polyline{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
+.spk circle{fill:currentColor}
+.dl{font-family:var(--sans);font-size:12px;font-weight:600}
+.dl.s1{fill:var(--s1t)} .dl.s2{fill:var(--s2t)} .dl.s3{fill:var(--s3t)} .dl.s4{fill:var(--s4t)}
+.tbar{display:flex;height:28px;border-radius:3px;overflow:hidden;margin:4px 0 12px;background:var(--surface-2)}
+.tbar span{display:block;height:100%}
+.tbar span+span{box-shadow:inset 1px 0 0 var(--surface)}
+.t1{background:var(--t1)} .t2{background:var(--t2)} .t3{background:var(--t3)} .t4{background:var(--t4)} .t5{background:var(--t5)}
+.tleg b{font-weight:600;color:var(--ink);margin-left:2px}
+details.tbl > summary{cursor:pointer;color:var(--s1t);font-size:14px;margin:16px 0 10px}
+details.sec > summary{list-style:none;cursor:pointer}
+details.sec > summary::-webkit-details-marker{display:none}
+.lede{color:var(--ink-2);margin:6px 0 0}
+.more{color:var(--s1t);font-size:13px;white-space:nowrap;margin-left:4px}
+.more::before{content:"Read more \25BE"}
+details[open] > summary .more::before{content:"Show less \25B4"}
+.pair{display:grid;gap:14px}
+@media (min-width:820px){.pair{grid-template-columns:1fr 1fr}}
+.hb{fill:var(--b2);transition:y .4s ease,height .4s ease}
+.hb.hi{fill:var(--b3)}
+.hb.hv{fill:var(--s4)}
+.ref{fill:none;stroke:var(--muted);stroke-width:1.1;opacity:.42;stroke-dasharray:3 2.5}
+.thr{stroke:var(--ink-2);stroke-width:1.3;stroke-dasharray:4 3;opacity:.5}
+.thrtxt{fill:var(--muted);font-size:10.5px;font-family:var(--sans)}
+.hbmonth{fill:var(--ink);font-family:var(--serif);font-size:21px;font-weight:600}
+.hbmonth.sm{font-size:17px}
+.hbat{fill:var(--s2t);font-size:12.5px;font-family:var(--sans);font-weight:600}
+.hbat.hv{fill:var(--s4t)}
+.anim{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:12px 0 4px;font-size:13px}
+.anim button{font:inherit;font-size:13px;padding:4px 11px;border:1px solid var(--rule);border-radius:3px;background:var(--surface-2);color:var(--ink-2);cursor:pointer;line-height:1.4}
+.anim button:hover{border-color:var(--muted)}
+.anim input[type=range]{flex:1 1 180px;min-width:140px;accent-color:var(--b3)}
+.msel{margin:0 0 10px}
+.msel button[aria-pressed=true]{background:var(--ink-2);color:var(--surface);border-color:var(--ink-2)}
+tr[hidden]{display:none}
+@media (prefers-reduced-motion:reduce){.hb{transition:none}}
+svg{display:block;width:100%;height:auto;font-family:var(--mono)}
+.gl{stroke:var(--grid);stroke-width:1}
+.ax{fill:var(--muted);font-size:11px}
+.axlabel{fill:var(--muted);font-size:10px;letter-spacing:.1em;text-transform:uppercase;font-family:var(--sans)}
+.ln{fill:none;stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+.ln.s1{stroke:var(--s1)} .ln.s2{stroke:var(--s2)} .ln.s3{stroke:var(--s3)} .ln.s4{stroke:var(--s4);stroke-dasharray:6 4}
+.pt{stroke:var(--surface);stroke-width:1.5}
+.pt.s1{fill:var(--s1)} .pt.s2{fill:var(--s2)} .pt.s3{fill:var(--s3)} .pt.s4{fill:var(--s4)}
+.bd{stroke:var(--surface);stroke-width:.75}
+.b0{fill:var(--b0)} .b1{fill:var(--b1)} .b2{fill:var(--b2)} .b3{fill:var(--b3)} .b4{fill:var(--b4)} .bs4{fill:var(--s4)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 20px;margin:0 0 12px;font-size:13px;color:var(--ink-2)}
+.legend span{display:flex;align-items:center;gap:7px}
+.sw{width:11px;height:11px;border-radius:2px;display:inline-block}
+.sw.s1{background:var(--s1)} .sw.s2{background:var(--s2)} .sw.s3{background:var(--s3)} .sw.s4{background:var(--s4)}
+.sw.b0{background:var(--b0)} .sw.b1{background:var(--b1)} .sw.b2{background:var(--b2)} .sw.b3{background:var(--b3)} .sw.b4{background:var(--b4)}
+.tablewrap{overflow-x:auto;background:var(--surface);border:1px solid var(--rule);border-radius:3px;box-shadow:var(--shadow)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--rule-soft)}
+thead th{font-family:var(--sans);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;white-space:nowrap;vertical-align:bottom}
+thead tr:first-child th{border-bottom:1px solid var(--rule)}
+th[colspan]{text-align:center;color:var(--ink-2)}
+tbody th{font-weight:500;white-space:nowrap}
+td.num,th.num{font-family:var(--mono);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+th.num{font-family:var(--sans)}
+td.num small{color:var(--muted);font-size:11.5px;margin-left:5px}
+td.sep,th.sep{border-left:1px solid var(--rule-soft)}
+td.mid,th.mid{text-align:center}
+tr.grp td,tr.grp th{border-bottom:none;padding-bottom:2px}
+tr.avgrow td,tr.avgrow th{padding-top:0;font-size:12.5px;color:var(--red);font-family:var(--mono);font-variant-numeric:tabular-nums;text-align:right}
+tr.avgrow th{text-align:left;font-family:var(--sans);font-weight:400;font-size:11.5px;letter-spacing:.03em;white-space:nowrap}
+.k-n{color:var(--ink);font-weight:500}
+.k-a{color:var(--red);font-weight:500}
+tr.grp:hover td,tr.grp:hover th,tr.avgrow:hover td{background:var(--surface-2)}
+tbody tr:last-child td,tbody tr:last-child th{border-bottom:none}
+tbody tr:hover{background:var(--surface-2)}
+.cat{display:inline-block;font-family:var(--mono);font-size:11px;padding:1px 7px;border-radius:2px;background:var(--surface-2);border:1px solid var(--rule);white-space:nowrap}
+.dim{color:var(--muted)}
+.bnd{display:inline-block;font-family:var(--mono);font-size:11.5px;padding:1px 8px;border-radius:2px;border:1px solid var(--rule);background:var(--surface-2);color:var(--ink-2);white-space:nowrap}
+.bnd.hi1{border-color:var(--b3);color:var(--b3);background:transparent}
+.bnd.hi2{border-color:var(--b4);color:var(--b4);background:transparent;font-weight:500}
+.bnd.hi3{border-color:var(--b4);background:var(--b4);color:#fff;font-weight:500}
+dl.cats{margin:14px 0 0;font-size:14px;max-width:68ch}
+dl.key{margin:14px 0 0;font-size:14px;max-width:74ch}
+dl.key div{display:flex;gap:14px;padding:6px 0;border-top:1px solid var(--rule-soft);align-items:baseline}
+dl.key dt{flex:0 0 218px;display:flex;align-items:center;gap:9px;font-weight:600;font-size:13.5px;color:var(--ink)}
+dl.key dd{margin:0;color:var(--ink-2)}
+.ks{flex:0 0 20px;height:3px;border-radius:2px;display:inline-block}
+.ks.s1{background:var(--s1)} .ks.s2{background:var(--s2)} .ks.s3{background:var(--s3)}
+.ks.s4{background:repeating-linear-gradient(90deg,var(--s4) 0 6px,transparent 6px 10px)} .ks.g{background:var(--ink-2)}
+@media (max-width:620px){dl.key div{flex-direction:column;gap:2px}dl.key dt{flex:none}}
+dl.cats div{display:flex;gap:12px;padding:5px 0;border-top:1px solid var(--rule-soft);align-items:baseline}
+dl.cats dt{flex:0 0 92px;font-family:var(--mono);font-size:12px;color:var(--ink-2)}
+dl.cats dd{margin:0;color:var(--ink-2)}
+.filters{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin:0 0 14px;font-size:13px}
+.filters label{display:flex;align-items:center;gap:6px;color:var(--muted)}
+.filters label.chk{gap:5px}
+select,input[type=search]{font:inherit;font-size:13px;padding:5px 8px;border:1px solid var(--rule);border-radius:3px;background:var(--surface);color:var(--ink)}
+input[type=search]{min-width:210px}
+.count{color:var(--muted);font-family:var(--mono);font-size:12px;margin-left:auto}
+.rec td{vertical-align:top;font-size:13.5px}
+.rec .id{font-family:var(--mono);font-size:12px;white-space:nowrap}
+.rec .who small{color:var(--muted)}
+.rec .sc{font-size:15px}
+.yes{color:var(--s3);font-size:15px} .no{color:var(--neg);font-size:15px}
+.tog{font:inherit;font-size:12px;padding:2px 9px;border:1px solid var(--rule);border-radius:3px;background:var(--surface-2);color:var(--ink-2);cursor:pointer;white-space:nowrap}
+.tog:hover{border-color:var(--muted)}
+tr.det td{background:var(--surface-2);color:var(--ink-2);font-size:13px;padding-top:4px}
+tr.det .sec{display:block;font-family:var(--mono);font-size:11px;color:var(--muted);margin-bottom:3px}
+.dsel{margin:22px 0 4px;padding:14px 18px 4px}
+.dsel .cardnote{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px}
+.dsel select{font-size:14px;max-width:100%}
+.dsel .note{margin:0 0 10px}
+#ds-small strong{color:var(--red)}
+dl.cats.areas dt{flex:0 0 230px;font-family:var(--sans);font-size:13px}
+@media (max-width:620px){dl.cats.areas div{flex-direction:column;gap:2px}dl.cats.areas dt{flex:none}}
+.foot{margin-top:56px;padding-top:22px;border-top:1px solid var(--rule);color:var(--muted);font-size:13px}
+.foot p{max-width:74ch}
+@media (max-width:620px){.wrap{padding:0 16px 60px}.count{margin-left:0}}
+@media (max-width:640px){
+  .card:not(.dsel){padding:14px 12px 10px}
+  .tile{padding:12px 14px}
+  th,td{padding:7px 9px}
+  thead th,thead th.num{white-space:normal;text-transform:none;letter-spacing:0;font-size:11.5px}
+  td.num small{display:block;margin-left:0}
+  tbody th,thead tr:first-child th:first-child{position:sticky;left:0;z-index:1;background:var(--surface)}
+  tbody tr:hover th{background:var(--surface-2)}
+}
+/* Every page of the draft site, the AI-wake page assembled into it included: the bar at the top and the draft note.
+   Uses only the variables of style.css, which every page of the site carries. */
+.draftnote{margin:0 0 18px;padding:9px 14px;border:1px dashed var(--s2);border-radius:3px;font-size:13px;color:var(--ink-2);background:var(--surface)}
+.draftnote p{margin:0} .draftnote p+p{margin-top:6px}
+.draftnote strong{color:var(--s2t)}
+/* the bar: the front page, the group "By field" with its fields, then two single links; it wraps between them, never
+   inside one.
+   It stays in view while scrolling (owner, 30 November 2026: "best if the menu above the top line is persistent so it
+   remains when you scroll down (on each page)"); a target of a link within the page lands below it */
+.sitenav{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 0;margin:0 0 16px;padding:9px 0 9px;border-bottom:1px solid var(--rule);font-family:var(--sans);font-size:13.5px;
+  line-height:22px;position:sticky;top:0;z-index:30;background:var(--bg)}
+/* the line height in whole pixels makes the bar's height whole (41px; 38px at phone width), so the pages' scripts,
+   which measure it rounded (offsetHeight), put the control bar flush under it with no strip between */
+[id]{scroll-margin-top:calc(var(--stuckh, 44px) + 10px)}
+.sitenav .grp{white-space:nowrap;padding:0 14px;border-left:1px solid var(--rule)}
+.sitenav .grp.home{padding-left:0;border-left:0;font-weight:600}
+.sitenav .gl{color:var(--muted)}
+.sitenav .dot{color:var(--muted)}
+.sitenav a{color:var(--s1t);text-decoration:none}
+.sitenav a:hover,.sitenav a:focus-visible{text-decoration:underline}
+.sitenav .on{color:var(--ink);font-weight:600}
+/* an identifier such as astro-ph in running text: never broken at its hyphen */
+.nw{white-space:nowrap}
+/* at phone width the bar is one line that scrolls sideways, so that its stuck height stays small */
+@media (max-width:760px){.sitenav{flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;font-size:13px;line-height:21px;padding:8px 0;scrollbar-width:none}
+  .sitenav::-webkit-scrollbar{display:none}.sitenav .grp{padding:0 11px}}
+/* The draft declared-use page only (build_public_page.py --draft), added after style.css */
+:root{
+  /* bands of all the month's papers: AI-led, Major, Minor content, Minor support, Not in the research, Unspecified, says no AI, no statement.
+     In the top research chart's colours (owner, 30 November 2026: "can you not change color scheme for research bands to
+     match red/orange version?"): AI-led and Major two reds, Major the red line's (--mr), so together they are the line
+     Major AI use in the research; Minor content the orange line's (s2), Minor support a lighter orange, so reds and
+     oranges together are the line AI used in the research. Not in the research keeps its green (the writing bands'
+     language green), Unspecified and no statement their greys; says no AI, a tan near the oranges until then, a cool
+     grey-blue. The search and the test: scripts/tmp/band_search.py, band_check.py (palette_check.py's measure over all
+     28 pairs): smallest CIEDE2000 difference 10.4 light (protanopia, AI-led/Major), 11.8 dark (deuteranopia, the two
+     line colours themselves); the purples had 7.7 and 9.8 */
+  --bb1:#770a01; --bb2:#c00000; --bb3:#eb6834; --bb4:#ffa674; --bb5:#86d4b3; --bb6:#7d8894; --bb7:#84a8c1; --bb8:#e3e6ea;
+  /* writing bands: drafted, helped write, language, the authors' text, (wb5: main proofs from a model, a band removed
+     on 30 November 2026), unspecified (says no AI and no statement as above) */
+  --wb1:#0b5e40; --wb2:#1baf7a; --wb3:#86d4b3; --wb4:#b7c0c9; --wb5:#4e7f86; --wb6:#7d8894;
+  /* the tasks chart (owner, 30 November 2026: "Yes, recolour"): the model did it in Major's red, the model helped (or
+     the statement does not say which) in Minor support's light orange; as a pair 28.8 light, 23.4 dark, where the
+     orange would give 17.8 and 11.8 (smallest CIEDE2000 difference, scripts/tmp/tasks_pair.py) */
+  --td:#c00000; --th:#ffa674;
+  /* major AI use in the research: the dashed line (--mr) and its headline number (--mrt), a red (see .ln.mj below) */
+  --mr:#c00000; --mrt:#a80000;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){--bb1:#fcd0ca; --bb2:#d80000; --bb3:#e2703f; --bb4:#ffa674; --bb5:#1e5c46; --bb6:#5A6674; --bb7:#82abc7; --bb8:#2A313B;
+    --wb1:#9be6c4; --wb2:#199e70; --wb3:#1e5c46; --wb4:#46515d; --wb5:#5f9aa2; --wb6:#5A6674; --td:#d80000; --th:#ffa674;
+    --mr:#d80000; --mrt:#f8a0a0}
+}
+:root[data-theme="dark"]{--bb1:#fcd0ca; --bb2:#d80000; --bb3:#e2703f; --bb4:#ffa674; --bb5:#1e5c46; --bb6:#5A6674; --bb7:#82abc7; --bb8:#2A313B;
+  --wb1:#9be6c4; --wb2:#199e70; --wb3:#1e5c46; --wb4:#46515d; --wb5:#5f9aa2; --wb6:#5A6674; --td:#d80000; --th:#ffa674;
+  --mr:#d80000; --mrt:#f8a0a0}
+.bb1{background:var(--bb1);fill:var(--bb1)} .bb2{background:var(--bb2);fill:var(--bb2)} .bb3{background:var(--bb3);fill:var(--bb3)}
+.bb4{background:var(--bb4);fill:var(--bb4)} .bb5{background:var(--bb5);fill:var(--bb5)} .bb6{background:var(--bb6);fill:var(--bb6)}
+.bb7{background:var(--bb7);fill:var(--bb7)} .bb8{background:var(--bb8);fill:var(--bb8)}
+.wb1{background:var(--wb1);fill:var(--wb1)} .wb2{background:var(--wb2);fill:var(--wb2)} .wb3{background:var(--wb3);fill:var(--wb3)}
+.wb4{background:var(--wb4);fill:var(--wb4)} .wb5{background:var(--wb5);fill:var(--wb5)} .wb6{background:var(--wb6);fill:var(--wb6)}
+.wb7{background:var(--bb7);fill:var(--bb7)} .wb8{background:var(--bb8);fill:var(--bb8)}
+.sw.td,.tk .d{background:var(--td)} .sw.th,.tk .h{background:var(--th)}
+/* placeholders for the field and corpus switches */
+.scope{display:flex;flex-wrap:wrap;gap:10px 18px;margin:0 0 18px}
+.seg{display:inline-flex;border:1px solid var(--rule);border-radius:3px;overflow:hidden;font-size:13px}
+.seg > span,.seg > button{padding:4px 11px;background:var(--surface);color:var(--muted);border:0;font:inherit}
+.seg > span+span,.seg > button+button{border-left:1px solid var(--rule)}
+.seg .on,.seg button[aria-pressed="true"]{background:var(--surface-2);color:var(--ink);font-weight:600}
+.seg .off{text-decoration:line-through;text-decoration-color:var(--rule)}
+.seg button{cursor:pointer}
+.seg > a{padding:4px 11px;background:var(--surface);color:var(--s1t);text-decoration:none;border-left:1px solid var(--rule)}
+.seg > a:hover,.seg > a:focus-visible{background:var(--surface-2)}
+/* the draft site's bar and draft note are in style_site.css, which the AI-wake page is given too */
+.corpus{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:0 0 14px;font-size:12.5px;color:var(--muted)}
+/* the front page's cards of the pages */
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:8px}
+@media (max-width:640px){.cards{grid-template-columns:1fr}}
+.pcard{display:block;padding:14px 16px;background:var(--surface);border:1px solid var(--rule);border-radius:3px;box-shadow:var(--shadow);color:var(--ink);text-decoration:none}
+.pcard:hover,.pcard:focus-visible{border-color:var(--s1)}
+.pcard b{display:block;font-family:var(--serif);font-size:18px;font-weight:600;color:var(--s1t);margin-bottom:4px}
+.pcard span{font-size:13.5px;color:var(--ink-2)}
+.pcard small{display:block;margin-top:6px;font-size:12px;color:var(--muted)}
+/* one line per band: swatch and name, what it is, the count */
+.bkey{margin:6px 0 0;font-size:13.5px}
+.bkey > div{display:grid;grid-template-columns:minmax(170px,210px) 1fr auto;gap:2px 16px;padding:6px 0;border-top:1px solid var(--rule);align-items:baseline}
+.bkey dt{font-family:var(--sans);font-weight:600;color:var(--ink)}
+.bkey dt .sw{margin-right:8px;vertical-align:-1px}
+.bkey dd{margin:0;color:var(--ink-2)}
+.bkey dd.kv{font-family:var(--mono);font-size:12.5px;text-align:right;white-space:nowrap;color:var(--ink)}
+.bkey dd.kv small{color:var(--muted);margin-left:6px}
+@media (max-width:640px){.bkey > div{grid-template-columns:1fr auto}.bkey dd:not(.kv){grid-column:1 / -1;order:3}}
+/* the front page's block By field (owner, 30 November 2026: "yes, build that layout on the front page"): one row per
+   field, one column per measure, a thin bar under each figure, every bar on one scale; colour stands for the measure,
+   in the field pages' colours (Any AI use, the research chart's orange and red, the writing chart's dashed green), never
+   for a field. At phone width one block per measure with a row per field, so fields are still compared within a
+   measure */
+.mq1{background:var(--s1)} .mq2{background:var(--s2)} .mq3{background:var(--mr)} .mq4{background:var(--wb1)}
+.ffield .ccap{margin:0 0 4px}
+.ftab thead th{white-space:normal;vertical-align:bottom;padding:8px 10px 8px 0;line-height:1.35}
+.ftab thead th .sw{margin-right:6px;vertical-align:-1px}
+.ftab th,.ftab td{padding:12px 14px 12px 0}
+.ftab tbody th{width:22%;font-family:var(--sans);font-weight:600;font-size:14px;white-space:normal;vertical-align:top}
+.ftab tbody th small{display:block;font-weight:400;font-size:12px;color:var(--muted);margin-top:3px}
+.ftab td{width:19.5%;vertical-align:top}
+.ftab tbody tr:hover{background:none}
+.ffield .fv{display:block;font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:16px;color:var(--ink);white-space:nowrap}
+/* no track behind the bars, as on the tasks chart: light lines at 0, half the scale and the full scale (0, 25, 50%) */
+.ftrack{display:flex;align-items:center;height:12px;margin-top:5px;
+  background-image:linear-gradient(to right,var(--rule) 0 1px,transparent 1px);background-size:calc((100% - 1px) / 2) 100%;background-repeat:repeat-x}
+.fbar{display:block;height:6px;border-radius:0 2px 2px 0}
+.fphone{display:none}
+.fpn{font-family:var(--sans);font-size:12.5px;color:var(--muted);margin:0 0 4px}
+.fpm{padding:10px 0 8px;border-top:1px solid var(--rule-soft)}
+.fpt{font-family:var(--sans);font-weight:600;font-size:13.5px;color:var(--ink);margin:0 0 6px}
+.fpt .sw{margin-right:7px;vertical-align:-1px}
+.fpr{display:grid;grid-template-columns:96px 1fr 54px;gap:10px;align-items:center;font-family:var(--sans);font-size:13.5px;margin:5px 0}
+.fpr .ftrack{margin-top:0;height:8px}
+.ffield .fpr .fv{font-size:13.5px;text-align:right}
+@media (max-width:640px){.ftab{display:none}.fphone{display:block}}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+/* In detail, one part at a time (owner, 30 November 2026; page_draft.js): four tabs under the heading, not in the
+   sticky bar; on one line, scrolling sideways at phone width as the site menu does. With the tabs working each part's
+   own heading is hidden from sight (the tab names it); without the script, and in print, every part shows, each under
+   its heading */
+.tabs{display:flex;margin:6px 0 20px;border-bottom:1px solid var(--rule);overflow-x:auto;white-space:nowrap;scrollbar-width:none;font-family:var(--sans)}
+.tabs[hidden]{display:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs [role="tab"]{font:inherit;font-size:14px;padding:8px 14px 9px;margin:0 0 -1px;border:0;border-bottom:2px solid transparent;background:none;color:var(--ink-2);cursor:pointer;white-space:nowrap;flex:none}
+.tabs [role="tab"]:first-child{padding-left:2px}
+.tabs [role="tab"]:hover{color:var(--ink)}
+.tabs [role="tab"][aria-selected="true"]{color:var(--ink);font-weight:600;border-bottom-color:var(--s1t)}
+.tabs [role="tab"]:focus-visible{outline:2px solid var(--s1t);outline-offset:-2px}
+.tabpanel:focus-visible{outline:2px solid var(--s1t);outline-offset:6px}
+body.tabbed .tabpanel > h2.ph{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+body.tabbed .tabpanel{padding-top:0}
+body.tabbed .tabpanel + section:not(.tabpanel){padding-top:46px}
+/* five tabs since 1 December 2026 (Models): on one row at phone width, the spacing tightened rather than the row
+   wrapped or scrolled */
+@media (max-width:420px){.tabs [role="tab"]{font-size:13.5px;padding:8px 8px 9px}.tabs [role="tab"]:first-child{padding-left:0}}
+/* the tab Models (page_draft.js drawModels): the bar of the papers with a statement of use, no developer named (the
+   no-statement grey), one developer (the blue of Any AI use), two or more (the dashed line's brown); the developers'
+   rows in the comparison's grid, the other developers' names under their row */
+.mdo{background:var(--s1)} .mdt{background:var(--s4)}
+.mdkey{margin:8px 0 6px}
+.mdrows{margin-top:14px}
+.mdrows .cn{white-space:normal}
+.mdrows .mdoth{grid-column:1 / -1;font-size:11.5px;color:var(--muted);margin:-3px 0 4px}
+.mdrows .mdhelp{grid-column:1 / -1;font-family:var(--sans);font-size:12px;color:var(--ink-2);margin:0 0 4px}
+.mdrows .mdhelp b{font-weight:600;color:var(--ink)}
+.mdlines{margin-top:18px}
+.mdlines .ctitle{font-family:var(--serif);font-size:17px;font-weight:600;color:var(--ink);margin:0 0 6px}
+/* a part's bars: the month's bar labelled with its month, the monthly chart after it, then one key under both, its
+   figures headed with the month */
+.chlab{font-family:var(--sans);font-size:12.5px;font-weight:600;color:var(--ink-2);margin:2px 0 4px}
+.chmonths{margin-top:18px}
+.kvhead{font-family:var(--sans);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-align:right;margin:16px 0 -2px;max-width:none}
+@media print{
+  .tabs{display:none !important}
+  .tabpanel[hidden]{display:block !important}
+  body.tabbed .tabpanel{padding-top:46px}
+  body.tabbed .tabpanel > h2.ph{position:static;width:auto;height:auto;overflow:visible;clip:auto;clip-path:none;white-space:normal}
+  .sitenav,.ctlbar{position:static}
+}
+.tbar .bb8,.tbar .bb4{box-shadow:inset 1px 0 0 var(--surface)}
+/* by category */
+.catctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 12px;font-size:13.5px}
+.catctl select{font:inherit;padding:2px 4px}
+.catrows{display:grid;grid-template-columns:minmax(120px,auto) 1fr auto auto;gap:5px 12px;align-items:center;font-size:13px}
+.catrows .cn{color:var(--ink-2);white-space:nowrap}
+.catrows .cn.on{color:var(--ink);font-weight:600}
+.catrows .cb{display:flex;height:14px;border-radius:2px;overflow:hidden;background:var(--surface-2)}
+.catrows .cb span{display:block;height:100%}
+.catrows .cnum,.catrows .cv{font-family:var(--mono);font-size:12px;color:var(--ink-2);text-align:right;white-space:nowrap}
+.catrows .cv small{color:var(--muted);margin-left:5px}
+.catrows .hd{font-family:var(--sans);font-size:11.5px;color:var(--muted);text-align:right}
+.catrows .hd.l{text-align:left}
+.catrows .all{border-bottom:1px solid var(--rule);padding-bottom:5px}
+@media (max-width:640px){.catrows{grid-template-columns:1fr auto auto;grid-auto-flow:row dense;gap:2px 10px}
+  .catrows .cn{grid-column:1;white-space:normal;min-width:0}.catrows .cnum{grid-column:2}.catrows .cv{grid-column:3}.catrows .cb{grid-column:1 / -1;margin-bottom:6px}
+  .catrows .hd.bh{display:none}}
+/* research tasks, each bar divided: the model did it, it helped */
+/* the tasks chart on a fixed scale (owner, 30 November 2026; page_draft.js taskScale): no track behind the bars;
+   light vertical lines at every tick, drawn as the bar cell's background (--tn intervals), continuous down the chart
+   since the rows have no gap; the tick labels once, above the bars; a bar beyond the scale ends in a break mark */
+.tasks{display:grid;grid-template-columns:minmax(150px,auto) 1fr auto;gap:0 12px;align-items:center;font-size:13px;margin:4px 0 8px}
+.tasks .tn,.tasks .tv{padding:3px 0}
+.tasks .tn{color:var(--ink-2)}
+.tasks .tc{position:relative;align-self:stretch;display:flex;align-items:center;padding:3px 0;
+  background-image:linear-gradient(to right,var(--rule) 0 1px,transparent 1px);background-size:calc((100% - 1px) / var(--tn, 5)) 100%;background-repeat:repeat-x}
+.tasks .tk{display:flex;width:100%;height:12px}
+.tasks .tk span{display:block;height:100%}
+.tasks .tk .d{border-radius:2px 0 0 2px}
+.tasks .brk{position:absolute;right:7px;top:50%;width:4px;height:18px;margin-top:-9px;background:var(--surface);transform:skewX(-22deg)}
+.tasks .tv{font-family:var(--mono);font-size:12px;color:var(--ink-2);text-align:right;white-space:nowrap}
+.tasks .tv small{color:var(--muted);margin-left:5px}
+.tasks .tax{position:relative;height:16px;font-family:var(--mono);font-size:10.5px;color:var(--muted)}
+.tasks .tax i{position:absolute;bottom:2px;font-style:normal;transform:translateX(-50%);white-space:nowrap}
+.tasks .tax i.a0{transform:none} .tasks .tax i.a1{transform:translateX(-100%)}
+.tsc{font-family:var(--sans);font-size:12.5px;color:var(--muted);margin:0 0 6px}
+@media (max-width:520px){.tasks{grid-template-columns:1fr auto;grid-auto-flow:row dense;gap:0 12px}.tasks .tn{grid-column:1}.tasks .tv{grid-column:2}
+  .tasks .tc{grid-column:1 / -1;margin-bottom:6px}.tasks .tx0,.tasks .tx2{display:none}.tasks .tax{grid-column:1 / -1}}
+dl.cats.lv dt{flex:0 0 120px;font-family:var(--sans);font-size:13px;font-weight:600;color:var(--ink)}
+dl.cats.lv dt i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:7px;vertical-align:-1px}
+.bd{stroke:var(--surface);stroke-width:.5}
+/* the top block (owner, 30 November 2026): three headline numbers, two line charts drawn as the live page's, then
+   "In detail". Only the live page's colour tokens: a dashed darker green, and the grey of the ink, for the two lines
+   the live page has no style for */
+.topblock .tiles{margin-top:4px}
+.viewsw{margin:0 0 12px}
+/* the month, named once, in a tab joined to the top of the first figures (owner, 30 November 2026: "make month more
+   prominent (e.g., on math page write October 2026 (or current month) in bold in a little panel/tab at the top of the
+   boxes - can only write once rather than once per box)"); the same tab on the field pages, the apparent-writing page
+   and the front page. It overlaps the boxes' top border by its own last pixel, in their colour, so the two read as one.
+   On the field pages the share/number switch shares its row, on the right; where the row is too narrow the switch
+   goes above, and the tab stays on the boxes */
+.mtab{display:block;width:max-content;margin:0 0 -1px;padding:6px 16px 6px;position:relative;z-index:1;
+  background:var(--surface);border:1px solid var(--rule);border-bottom:0;border-radius:3px 3px 0 0;
+  font-family:var(--sans);font-size:14.5px;line-height:20px;color:var(--ink)}
+.mtab b{font-weight:600}
+.mtab + .tiles,.mtab + .card,.tophead + .tiles{margin-top:0;border-top-left-radius:0}
+header .mtab{margin-top:26px}
+.tophead{display:flex;flex-wrap:wrap-reverse;justify-content:space-between;align-items:end;column-gap:16px;margin:0 0 -1px}
+.tophead .mtab{margin:0}
+.tophead .viewsw{margin:0 0 8px}
+/* the notes under the control bar are gone (owner, 30 November 2026), but for a small category's one line: the top
+   block follows the bar closely */
+section.topblock{padding-top:22px}
+/* a month counted on a listing not yet final: one line under the tiles (physics), until a rebuild on the final listing
+   removes it (the front page no longer says it: owner, 3 December 2026) */
+.topblock .mnote{margin:8px 0 0}
+.lines2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:12px}
+@media (max-width:760px){.lines2{grid-template-columns:1fr}}
+.lines2 .card{padding:14px 14px 10px;min-width:0}
+.lines2 .ctitle{font-family:var(--serif);font-size:17px;font-weight:600;color:var(--ink);margin:0 0 6px}
+.lines2 .legend{margin:8px 0 0;font-size:12.5px;gap:4px 14px}
+.lines2 .legend .ks{flex:0 0 18px}
+/* "Any AI use" the live page's blue in both charts. The research chart: AI used in the research in the live page's
+   orange (s2, its number s2t), major AI use in the research a red, dashed (--mr, its number --mrt). The owner, 30
+   November 2026, dropped the research bands' purples tried the same day ("I don't like low contrast between blues and
+   purples for AI research use / what about AI research use orange and major use red?"), then asked for a red over the
+   live page's red-brown s4 ("major ai use is, in a sense, an alarm to the community"), whose number was not told from
+   the orange number ("in the percentage boxes on top are not so distiguishable": 6.5 under protanopia).
+   palette_check.py's test (scripts/tmp/red_search.py): smallest CIEDE2000 difference under normal vision and the three
+   simulated deficiencies, line against the blue and orange lines, number against their numbers, at least 10. Light:
+   line #c00000 17.8, number #a80000 11.6 (contrast 6.3, 7.6). Dark: no saturated red with text contrast 4.5 on the card
+   passes against the orange number (#e2703f), so the number is the nearest that does, the light red #f8a0a0 (13.6,
+   contrast 8.7); the line is #d80000 (11.8, contrast 3.2). The writing chart in the writing greens; its dashed line the
+   darkest writing green (wb1), since s3t equals s3 in the dark theme */
+.ln.mj{stroke:var(--mr);stroke-dasharray:6 4} .pt.mj{fill:var(--mr)}
+.ks.mj{background:repeating-linear-gradient(90deg,var(--mr) 0 6px,transparent 6px 10px)}
+.tile.c-mj .big{color:var(--mrt)}
+.ln.s3d{stroke:var(--wb1);stroke-dasharray:6 4} .pt.s3d{fill:var(--wb1)}
+.ks.s3d{background:repeating-linear-gradient(90deg,var(--wb1) 0 6px,transparent 6px 10px)}
+.ln.tot{stroke:var(--ink-2);stroke-width:1.6} .pt.tot{fill:var(--ink-2)} .ks.tot{background:var(--ink-2)}
+/* the control bar (owner, 30 November 2026: which parts follow the choice): corpus and Showing together, in view while
+   scrolling; each chart that follows the choice names the dataset in its caption */
+.ctlbar{position:sticky;top:var(--navh, 41px);z-index:20;background:var(--bg);border-bottom:1px solid var(--rule);padding:9px 0 8px;margin:4px 0 0}
+.ctlrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 22px;font-size:13.5px}
+.ctlgrp{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
+.ctllab{font-family:var(--sans);font-weight:600;color:var(--ink)}
+.ctlbar select{font:inherit;padding:3px 6px;max-width:100%}
+/* beside the corpus buttons, a link to the paragraph on Hexagon under What is counted, since few readers will know the
+   name: a small "?" (named "About Hexagon" for a screen reader and on hover), since the words "about Hexagon" pushed
+   the bar onto a second line at the widest page */
+.hexabout{display:inline-flex;align-items:center;justify-content:center;width:19px;height:19px;border:1px solid var(--rule);border-radius:50%;
+  font-family:var(--sans);font-size:12px;font-weight:600;line-height:1;color:var(--s1t);text-decoration:none;background:var(--surface);flex:none}
+.hexabout:hover,.hexabout:focus-visible{border-color:var(--s1t)}
+@media (max-width:640px){
+  .ctlbar{padding:6px 0}
+  .ctlrow{gap:5px 0;font-size:12.5px}
+  .ctlgrp{flex-wrap:nowrap;width:100%}
+  .ctlbar .seg{font-size:12px}
+  .ctlbar .seg > span,.ctlbar .seg > button{padding:3px 7px}
+  .ctlbar select{flex:1;min-width:0}
+  .ctlbar .corplab{display:none}                       /* the buttons say it; the group keeps the label for a reader */
+  .ctlbar .seg > button{white-space:nowrap}
+}
+.dsnotes{margin:10px 0 0}
+/* the corpus views: the parts shown only with Hexagon, only without it, or not for Hexagon alone */
+body[data-corpus="arxiv"] .nonarx, body:not([data-corpus="hex"]) .hex-only, body[data-corpus="hex"] .arx-only,
+body[data-corpus="hex"] .hex-hide{display:none}
+.corpsw button{cursor:pointer}
+/* both bars stuck: the page's script measures them (--navh, --stuckh); the values here stand in until it has */
+section,.topblock,.indetail,h3.sub{scroll-margin-top:calc(var(--stuckh, 92px) + 10px)}
+/* a card's caption runs the card's width, not the 68ch that style.css gives prose (owner, 3 December 2026, asking why
+   the front page's caption broke onto two lines when it would fit the table's width) */
+.ccap{font-family:var(--sans);font-size:12.5px;color:var(--muted);margin:0 0 8px;max-width:none}
+.lcol{min-width:0}
+.lkey{display:grid;grid-template-columns:18px 1fr auto;gap:3px 9px;align-items:center;margin:10px 0 0;font-size:12.5px;color:var(--ink-2)}
+.lkey .ks{width:18px}
+.lkey b{font-family:var(--mono);font-weight:600;color:var(--ink);text-align:right}
+.ldefs{margin:10px 2px 0;font-size:13px;color:var(--ink-2)}
+.ldefs div{padding:2px 0}
+.ldefs dt{display:inline;font-weight:600;color:var(--ink)}
+.ldefs dt::after{content:":"}
+.ldefs dd{display:inline;margin:0 0 0 4px}
+.ldefs .ldnote{color:var(--muted);font-size:12.5px}
+h3.sub{font-family:var(--serif);font-size:19px;font-weight:600;color:var(--ink);margin:30px 0 6px}
+.cnb{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}
+.cnb:hover,.cnb:focus-visible{color:var(--s1t);text-decoration:underline}
+.indetail{margin:52px 0 0}
+.indetail h2{display:flex;align-items:center;gap:16px;margin:0 0 6px}
+.indetail h2::after{content:"";flex:1;height:1px;background:var(--rule)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="sitenav" aria-label="Pages of the site"><span class="grp home"><a href="../index.html">AI use on the arXiv</a></span><span class="grp"><span class="gl">By field:</span> <a href="../math/index.html">Mathematics</a><span class="dot" aria-hidden="true"> &middot; </span><span class="on" aria-current="page">Physics</span></span><span class="grp"><a href="../writing/index.html">Apparent AI writing (math)</a></span><span class="grp"><a href="../wake/index.html">Follow-ups to AI work (math)</a></span></nav><script>(function(n){function f(){var o=n.querySelector('.on');if(o&&n.scrollWidth>n.clientWidth){var r=o.offsetLeft+o.offsetWidth+12-n.clientWidth;if(r>n.scrollLeft)n.scrollLeft=r;}}f();window.addEventListener('load',f);})(document.currentScript.previousElementSibling)</script>
+<header>
+  <p class="eyebrow">arXiv &middot; <span data-f="dsname">all of physics</span> &middot; August 2026&ndash;November 2026</p>
+  <h1>AI use in arXiv physics papers</h1>
+</header>
+
+<div class="ctlbar">
+  <div class="ctlrow">
+    <span class="ctlgrp"><label for="ds" class="ctllab">Showing</label> <select id="ds"><option value="all">All physics</option><optgroup label="Areas"><option value="area-astro-ph">astro-ph &middot; Astrophysics</option><option value="area-cond-mat">cond-mat &middot; Condensed Matter</option><option value="area-gr-qc">gr-qc &middot; General Relativity and Quantum Cosmology</option><option value="area-hep-ex">hep-ex &middot; High Energy Physics – Experiment</option><option value="area-hep-lat">hep-lat &middot; High Energy Physics – Lattice</option><option value="area-hep-ph">hep-ph &middot; High Energy Physics – Phenomenology</option><option value="area-hep-th">hep-th &middot; High Energy Physics – Theory</option><option value="area-nlin">nlin &middot; Nonlinear Sciences</option><option value="area-nucl-ex">nucl-ex &middot; Nuclear Experiment</option><option value="area-nucl-th">nucl-th &middot; Nuclear Theory</option><option value="area-physics">physics &middot; Physics</option><option value="area-quant-ph">quant-ph &middot; Quantum Physics</option></optgroup><optgroup label="Astrophysics (astro-ph)"><option value="cat-astro-ph.CO">astro-ph.CO &middot; Cosmology and Nongalactic Astrophysics</option><option value="cat-astro-ph.EP">astro-ph.EP &middot; Earth and Planetary Astrophysics</option><option value="cat-astro-ph.GA">astro-ph.GA &middot; Astrophysics of Galaxies</option><option value="cat-astro-ph.HE">astro-ph.HE &middot; High Energy Astrophysical Phenomena</option><option value="cat-astro-ph.IM">astro-ph.IM &middot; Instrumentation and Methods for Astrophysics</option><option value="cat-astro-ph.SR">astro-ph.SR &middot; Solar and Stellar Astrophysics</option></optgroup><optgroup label="Condensed Matter (cond-mat)"><option value="cat-cond-mat.dis-nn">cond-mat.dis-nn &middot; Disordered Systems and Neural Networks</option><option value="cat-cond-mat.mes-hall">cond-mat.mes-hall &middot; Mesoscale and Nanoscale Physics</option><option value="cat-cond-mat.mtrl-sci">cond-mat.mtrl-sci &middot; Materials Science</option><option value="cat-cond-mat.other">cond-mat.other &middot; Other Condensed Matter</option><option value="cat-cond-mat.quant-gas">cond-mat.quant-gas &middot; Quantum Gases</option><option value="cat-cond-mat.soft">cond-mat.soft &middot; Soft Condensed Matter</option><option value="cat-cond-mat.stat-mech">cond-mat.stat-mech &middot; Statistical Mechanics</option><option value="cat-cond-mat.str-el">cond-mat.str-el &middot; Strongly Correlated Electrons</option><option value="cat-cond-mat.supr-con">cond-mat.supr-con &middot; Superconductivity</option></optgroup><optgroup label="Nonlinear Sciences (nlin)"><option value="cat-nlin.AO">nlin.AO &middot; Adaptation and Self-Organizing Systems</option><option value="cat-nlin.CD">nlin.CD &middot; Chaotic Dynamics</option><option value="cat-nlin.CG">nlin.CG &middot; Cellular Automata and Lattice Gases</option><option value="cat-nlin.PS">nlin.PS &middot; Pattern Formation and Solitons</option><option value="cat-nlin.SI">nlin.SI &middot; Exactly Solvable and Integrable Systems</option></optgroup><optgroup label="Physics (physics)"><option value="cat-physics.acc-ph">physics.acc-ph &middot; Accelerator Physics</option><option value="cat-physics.ao-ph">physics.ao-ph &middot; Atmospheric and Oceanic Physics</option><option value="cat-physics.app-ph">physics.app-ph &middot; Applied Physics</option><option value="cat-physics.atm-clus">physics.atm-clus &middot; Atomic and Molecular Clusters</option><option value="cat-physics.atom-ph">physics.atom-ph &middot; Atomic Physics</option><option value="cat-physics.bio-ph">physics.bio-ph &middot; Biological Physics</option><option value="cat-physics.chem-ph">physics.chem-ph &middot; Chemical Physics</option><option value="cat-physics.class-ph">physics.class-ph &middot; Classical Physics</option><option value="cat-physics.comp-ph">physics.comp-ph &middot; Computational Physics</option><option value="cat-physics.data-an">physics.data-an &middot; Data Analysis, Statistics and Probability</option><option value="cat-physics.ed-ph">physics.ed-ph &middot; Physics Education</option><option value="cat-physics.flu-dyn">physics.flu-dyn &middot; Fluid Dynamics</option><option value="cat-physics.gen-ph">physics.gen-ph &middot; General Physics</option><option value="cat-physics.geo-ph">physics.geo-ph &middot; Geophysics</option><option value="cat-physics.hist-ph">physics.hist-ph &middot; History and Philosophy of Physics</option><option value="cat-physics.ins-det">physics.ins-det &middot; Instrumentation and Detectors</option><option value="cat-physics.med-ph">physics.med-ph &middot; Medical Physics</option><option value="cat-physics.optics">physics.optics &middot; Optics</option><option value="cat-physics.plasm-ph">physics.plasm-ph &middot; Plasma Physics</option><option value="cat-physics.pop-ph">physics.pop-ph &middot; Popular Physics</option><option value="cat-physics.soc-ph">physics.soc-ph &middot; Physics and Society</option><option value="cat-physics.space-ph">physics.space-ph &middot; Space Physics</option></optgroup></select></span>
+  </div>
+</div>
+<div class="dsnotes">
+  <p class="note" id="ds-small" hidden><strong>Few papers.</strong> About {n} papers a month: its percentages move by several points from chance alone.</p>
+  <noscript><p class="note">This page draws its charts and tables with JavaScript.</p></noscript>
+</div>
+
+<section class="topblock">
+  <div class="tophead"><p class="mtab"><b data-f="lastm"></b></p><div class="viewsw"><span class="seg" role="group" aria-label="Show the numbers and lines as"><button type="button" data-v="share" aria-pressed="true">Share of papers</button><button type="button" data-v="count" aria-pressed="false">Number of papers</button></span></div></div>
+  <dl class="tiles">
+    <div class="tile c-s1"><dt>Say AI was used</dt><dd><span class="big" data-f="tuseB"></span><small data-f="tuseS"></small></dd></div>
+    <div class="tile c-s2"><dt>AI used in the research</dt><dd><span class="big" data-f="tresB"></span><small data-f="tresS"></small></dd></div>
+    <div class="tile c-mj"><dt>Major AI use in the research</dt><dd><span class="big" data-f="tmajB"></span><small data-f="tmajS"></small></dd></div>
+  </dl>
+  <p class="note mnote">November 2026 is counted on arXiv&rsquo;s listing of 1 December 2026, which is not final before 5 December.</p>
+  <div class="lines2">
+    <div class="lcol">
+      <div class="card"><p class="ctitle">AI in the research</p><p class="ccap"><span data-f="dsnameC"></span> &middot; August 2026&ndash;November 2026</p><div class="chartwrap" id="lineR"></div><div class="lkey" id="legR"></div></div>
+      <dl class="ldefs">
+        <div><dt>Any AI use</dt><dd>the paper&rsquo;s own statement says AI was used</dd></div>
+        <div><dt>AI used in the research</dt><dd>the statement names a use in the research itself</dd></div>
+        <div><dt>Major AI use in the research</dt><dd>a model is credited with part of the results, or with help across all of them</dd></div>
+      </dl>
+    </div>
+    <div class="lcol">
+      <div class="card"><p class="ctitle">AI in the writing</p><p class="ccap"><span data-f="dsnameC"></span> &middot; August 2026&ndash;November 2026</p><div class="chartwrap" id="lineW"></div><div class="lkey" id="legW"></div></div>
+      <dl class="ldefs">
+        <div><dt>AI helped with the writing</dt><dd>a model drafted the text, helped write it, or edited its language or translated it</dd></div>
+        <div><dt>AI drafted or helped draft the text</dt><dd>the same, leaving out the editing and translation</dd></div>
+        <div class="ldnote">This chart rests on the writing bands below.</div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<div class="indetail">
+  <h2>In detail</h2>
+  <div class="tabs" role="tablist" aria-label="In detail" hidden><button type="button" role="tab" id="tab-research" aria-controls="research" aria-selected="true">Research</button><button type="button" role="tab" id="tab-writing" aria-controls="writing" aria-selected="false" tabindex="-1">Writing</button><button type="button" role="tab" id="tab-tasks" aria-controls="tasks" aria-selected="false" tabindex="-1">By task</button><button type="button" role="tab" id="tab-units" aria-controls="units" aria-selected="false" tabindex="-1">By area</button><button type="button" role="tab" id="tab-models" aria-controls="models" aria-selected="false" tabindex="-1">By model</button></div>
+</div>
+
+<section id="research" class="tabpanel">
+  <h2 class="ph">Research</h2>
+  <p class="note">The papers examined, divided by how far their own statement says AI was used in the research; the last two bands are the papers that say no AI was used or say nothing about it. The rules that place a statement are under <a href="#method">Method</a>; a band records what a statement says, taken at its word, not what the authors did.</p>
+  <div class="card">
+    <p class="ccap"><span data-f="dsnameC"></span></p>
+    <p class="chlab"><span data-f="lastm"></span> &middot; <span data-f="N1"></span> papers</p>
+    <div id="bandbar"></div>
+  </div>
+  <p class="kvhead"><span data-f="lastm"></span></p>
+  <dl class="bkey" id="bandkey">
+    <div><dt><i class="sw bb1"></i>AI-led</dt><dd>a model produced the main results, and the authors claim none of the ideas, proofs or results as their own</dd><dd class="kv" data-b="0"></dd></div>
+    <div><dt><i class="sw bb2"></i>Major</dt><dd>a model is credited with part of the results</dd><dd class="kv" data-b="1"></dd></div>
+    <div><dt><i class="sw bb3"></i>Minor, content</dt><dd>a model helped with an idea, a derivation or calculation, an example, a computation or an experiment, for a part of the paper</dd><dd class="kv" data-b="2"></dd></div>
+    <div><dt><i class="sw bb4"></i>Minor, support</dt><dd>a model checked the authors&rsquo; work, searched the literature, helped with code or a formal proof, or was a partner in discussion</dd><dd class="kv" data-b="3"></dd></div>
+    <div><dt><i class="sw bb5"></i>Not in the research</dt><dd>AI was used, but only on the text or its presentation</dd><dd class="kv" data-b="4"></dd></div>
+    <div><dt><i class="sw bb6"></i>Unspecified</dt><dd>the statement says AI was used but names no task: &ldquo;used in the preparation of this work&rdquo;</dd><dd class="kv" data-b="5"></dd></div>
+    <div><dt><i class="sw bb7"></i>Says no AI was used</dt><dd>the paper states that its authors used no AI</dd><dd class="kv" data-b="6"></dd></div>
+    <div><dt><i class="sw bb8"></i>No AI statement</dt><dd>the paper says nothing about its authors&rsquo; own use of AI</dd><dd class="kv" data-b="7"></dd></div>
+  </dl>
+  <p class="note" id="verif"></p>
+</section>
+
+<section id="writing" class="tabpanel">
+  <h2 class="ph">Writing</h2>
+  <p class="note">The same papers, divided by what the statement says a model did to the text. These bands are computed from the same readings of the statements.</p>
+  <div class="card">
+    <p class="ccap"><span data-f="dsnameC"></span></p>
+    <p class="chlab"><span data-f="lastm"></span> &middot; <span data-f="N1"></span> papers</p>
+    <div id="wbandbar"></div>
+  </div>
+  <p class="kvhead"><span data-f="lastm"></span></p>
+  <dl class="bkey" id="wbandkey">
+    <div><dt><i class="sw wb1"></i>Drafted the text</dt><dd>the statement says a model drafted the text, or was used to draft it, with no part named, or that a model generated or wrote the derivations of the whole paper or its main result; and the authors do not claim the text</dd><dd class="kv" data-w="0"></dd></div>
+    <div><dt><i class="sw wb2"></i>Helped write, or drafted a part</dt><dd>a model helped the authors draft, drafted a section or some derivations, or produced a draft the authors rewrote; or helped prepare the manuscript</dd><dd class="kv" data-w="1"></dd></div>
+    <div><dt><i class="sw wb3"></i>Edited the language or translated</dt><dd>a model edited the language or translated, and drafted nothing</dd><dd class="kv" data-w="2"></dd></div>
+    <div><dt><i class="sw wb4"></i>The authors&rsquo; own text</dt><dd>the authors say the text is theirs, or the uses named leave the writing out</dd><dd class="kv" data-w="3"></dd></div>
+    <div><dt><i class="sw wb6"></i>Unspecified</dt><dd>the statement names no task; or a model is credited with a derivation, an idea, a result or an example, or helped with one, and the statement does not say who wrote it as the paper gives it</dd><dd class="kv" data-w="4"></dd></div>
+    <div><dt><i class="sw bb7"></i>Says no AI was used</dt><dd>the paper states that its authors used no AI</dd><dd class="kv" data-w="5"></dd></div>
+    <div><dt><i class="sw bb8"></i>No AI statement</dt><dd>the paper says nothing about its authors&rsquo; own use of AI</dd><dd class="kv" data-w="6"></dd></div>
+  </dl>
+  <p class="note" style="margin-top:12px">The rules that give these bands were compared with the writing types of the mathematics record, and agree with them for 85% of its statements. No such record exists for physics, so on this page they have not been compared with anything.</p>
+</section>
+
+<section id="tasks" class="tabpanel">
+  <h2 class="ph">By task</h2>
+  <p class="note">The tasks in the research that the statements name, as a share of all the papers examined. Each bar is divided by whether the statement says the model did the task, or that it helped the authors do it (or does not say which). A statement may name several tasks. Proofreading not said to be of the language only is counted under checking the authors&rsquo; work.</p>
+  <div class="card">
+    <p class="ccap"><span data-f="dsnameC"></span> &middot; <span data-f="lastm"></span></p>
+    <div class="legend"><span><i class="sw td"></i>the model did it</span><span><i class="sw th"></i>the model helped, or the statement does not say which</span></div>
+    <div id="taskbars"></div>
+  </div>
+</section>
+
+<section id="units" class="tabpanel">
+  <h2 class="ph">By area</h2>
+  <p class="note">This compares every area, or every category, whatever is chosen under Showing above; choose a name to show it there. One bar for each, in <span data-f="lastm"></span>; beside it, the number of papers examined and the share naming a use of AI in the research (AI-led, Major or Minor), with its 95% interval: on few papers the interval is wide, and two categories whose intervals overlap cannot be told apart. An area that is a single category is listed once, among the categories too.</p>
+  <div class="card">
+    <div class="catctl">
+      <span class="seg sw2" role="group" aria-label="Rows"><button type="button" data-k="area" aria-pressed="true">areas</button><button type="button" data-k="cat" aria-pressed="false">categories</button></span>
+    </div>
+    <div class="legend" id="unitkey"><span>defined under <a href="#research">Research</a></span></div>
+    <div class="catrows" id="catrows"></div>
+  </div>
+</section>
+
+<section id="models" class="tabpanel">
+  <h2 class="ph">By model</h2>
+  <p class="note">The AI models that the statements of use name, grouped by developer, the company that makes the model: of the papers whose own statement says AI was used, in <span data-f="lastm"></span>, for the selection under Showing. A paper counts under each developer it names, so the rows below add up to more than 100%.</p>
+  <p class="note" id="models-hex" hidden><strong>arXiv papers only.</strong> Hexagon&rsquo;s works are not counted in this tab: in every view it shows the arXiv papers.</p>
+  <div class="card">
+    <p class="ccap"><span data-f="dsnameC"></span> &middot; <span data-f="lastm"></span> &middot; <span data-f="mdN"></span> papers with a statement of use</p>
+    <div id="mdbar"></div>
+    <div class="legend mdkey"><span><i class="sw bb8"></i>names no developer&rsquo;s model</span><span><i class="sw mdo"></i>one developer&rsquo;s</span><span><i class="sw mdt"></i>two or more developers&rsquo;</span></div>
+    <p class="note" id="mdsplit"></p>
+    <div class="catrows mdrows" id="mdrows"></div>
+    <p class="note" id="mdopen"></p>
+  </div>
+  <div class="card mdlines"><p class="ctitle">Developers named, month by month</p><p class="ccap" id="mdcap"></p><div class="chartwrap" id="mdline"></div><div class="lkey" id="mdleg"></div></div>
+  <p class="note"><strong>How the names are found.</strong> The names are matched by fixed rules in the part of each statement that records a use; no model reads them. A name found there is not always a model the authors used: a paper about AI may name the models it studies. Copilot is counted as a developer of its own, though it serves other developers&rsquo; models. Many statements name no developer&rsquo;s model (<span data-f="mdzero"></span> in the selection and month shown), so these figures are not market shares. The rules have been checked on a sample of only 40 statements.</p>
+</section>
+
+<section id="counted"><details class="sec">
+  <summary><h2>What is counted</h2><p class="lede">Every new arXiv preprint announced August 2026&ndash;November 2026 in the twelve physics areas, each counted once under its primary category, by the statement in the first version of its source. <span class="more"></span></p></summary>
+  <p><strong>Papers examined.</strong> Every percentage in the charts is of the papers examined: <span data-f="tot"></span> papers, August 2026&ndash;November 2026, every preprint arXiv announced in the month in the physics areas whose first-version source could be read as TeX. Of the <span data-f="subs"></span> listed, <span data-f="unscored"></span> had no TeX source (at most <span data-f="unscoredmax"></span> in a month) and are left out of every count and percentage on this page. Two areas lose at least one paper in ten this way: <span class="nw">cond-mat</span>, 1,390 of its 8,188 papers (17%), and <span class="nw">physics</span>, 1,353 of its 7,556 papers (18%). Whether papers without a TeX source state AI use more or less often than the others is not known.</p>
+  <p><strong>Areas and categories.</strong> The twelve areas are what arXiv calls its physics archives. A paper counts once, under its primary category and the area that category belongs to; a paper only cross-listed to physics does not count. Four areas are divided into categories, <span class="nw">astro-ph</span> into six, <span class="nw">cond-mat</span> into nine, <span class="nw">nlin</span> into five and <span class="nw">physics</span> into 22; the other eight are a single category each.</p>
+  <dl class="cats areas"><div><dt>Astrophysics (<span class="nw">astro-ph</span>)</dt><dd>Cosmology and Nongalactic Astrophysics (<span class="nw">astro-ph.CO</span>), Earth and Planetary Astrophysics (<span class="nw">astro-ph.EP</span>), Astrophysics of Galaxies (<span class="nw">astro-ph.GA</span>), High Energy Astrophysical Phenomena (<span class="nw">astro-ph.HE</span>), Instrumentation and Methods for Astrophysics (<span class="nw">astro-ph.IM</span>), Solar and Stellar Astrophysics (<span class="nw">astro-ph.SR</span>)</dd></div><div><dt>Condensed Matter (<span class="nw">cond-mat</span>)</dt><dd>Disordered Systems and Neural Networks (<span class="nw">cond-mat.dis-nn</span>), Mesoscale and Nanoscale Physics (<span class="nw">cond-mat.mes-hall</span>), Materials Science (<span class="nw">cond-mat.mtrl-sci</span>), Other Condensed Matter (<span class="nw">cond-mat.other</span>), Quantum Gases (<span class="nw">cond-mat.quant-gas</span>), Soft Condensed Matter (<span class="nw">cond-mat.soft</span>), Statistical Mechanics (<span class="nw">cond-mat.stat-mech</span>), Strongly Correlated Electrons (<span class="nw">cond-mat.str-el</span>), Superconductivity (<span class="nw">cond-mat.supr-con</span>)</dd></div><div><dt>General Relativity and Quantum Cosmology (<span class="nw">gr-qc</span>)</dt><dd>one category</dd></div><div><dt>High Energy Physics – Experiment (<span class="nw">hep-ex</span>)</dt><dd>one category</dd></div><div><dt>High Energy Physics – Lattice (<span class="nw">hep-lat</span>)</dt><dd>one category</dd></div><div><dt>High Energy Physics – Phenomenology (<span class="nw">hep-ph</span>)</dt><dd>one category</dd></div><div><dt>High Energy Physics – Theory (<span class="nw">hep-th</span>)</dt><dd>one category</dd></div><div><dt>Nonlinear Sciences (<span class="nw">nlin</span>)</dt><dd>Adaptation and Self-Organizing Systems (<span class="nw">nlin.AO</span>), Chaotic Dynamics (<span class="nw">nlin.CD</span>), Cellular Automata and Lattice Gases (<span class="nw">nlin.CG</span>), Pattern Formation and Solitons (<span class="nw">nlin.PS</span>), Exactly Solvable and Integrable Systems (<span class="nw">nlin.SI</span>)</dd></div><div><dt>Nuclear Experiment (<span class="nw">nucl-ex</span>)</dt><dd>one category</dd></div><div><dt>Nuclear Theory (<span class="nw">nucl-th</span>)</dt><dd>one category</dd></div><div><dt>Physics (<span class="nw">physics</span>)</dt><dd>Accelerator Physics (<span class="nw">physics.acc-ph</span>), Atmospheric and Oceanic Physics (<span class="nw">physics.ao-ph</span>), Applied Physics (<span class="nw">physics.app-ph</span>), Atomic and Molecular Clusters (<span class="nw">physics.atm-clus</span>), Atomic Physics (<span class="nw">physics.atom-ph</span>), Biological Physics (<span class="nw">physics.bio-ph</span>), Chemical Physics (<span class="nw">physics.chem-ph</span>), Classical Physics (<span class="nw">physics.class-ph</span>), Computational Physics (<span class="nw">physics.comp-ph</span>), Data Analysis, Statistics and Probability (<span class="nw">physics.data-an</span>), Physics Education (<span class="nw">physics.ed-ph</span>), Fluid Dynamics (<span class="nw">physics.flu-dyn</span>), General Physics (<span class="nw">physics.gen-ph</span>), Geophysics (<span class="nw">physics.geo-ph</span>), History and Philosophy of Physics (<span class="nw">physics.hist-ph</span>), Instrumentation and Detectors (<span class="nw">physics.ins-det</span>), Medical Physics (<span class="nw">physics.med-ph</span>), Optics (<span class="nw">physics.optics</span>), Plasma Physics (<span class="nw">physics.plasm-ph</span>), Popular Physics (<span class="nw">physics.pop-ph</span>), Physics and Society (<span class="nw">physics.soc-ph</span>), Space Physics (<span class="nw">physics.space-ph</span>)</dd></div><div><dt>Quantum Physics (<span class="nw">quant-ph</span>)</dt><dd>one category</dd></div></dl>
+  <p>Mathematical physics (math-ph) is on <a href="../math/index.html">the mathematics page</a>.</p>
+  <p><strong>Months.</strong> A month is shown once all twelve of its areas are read, and then for every area and category at once. November 2026 is counted on arXiv&rsquo;s listing of 1 December 2026, which is not final before 5 December: papers of the month announced later are not yet counted.</p>
+  <p><strong>A statement of AI use</strong> is a paper&rsquo;s own statement that its authors used an AI tool, in the research or in preparing the paper. A mention of AI that is not about the authors&rsquo; own use is not one, and such a paper counts under No AI statement: of the papers examined, 752 mention a model that is the paper&rsquo;s subject or its method, 134 someone else&rsquo;s use, and 759 a name doing another job. In physics a neural network fitted to data is the subject of a paper, not a tool its authors used. A model that does a step an author or a research assistant would otherwise do (derive, write code, analyse data, search the literature, write) is a use, even in a paper about machine learning.</p>
+  <p><strong>Few papers.</strong> Several areas and many categories have fewer than about 100 new papers a month, some only a handful. Their percentages carry wide margins of error (on 80 papers, a true rate of 20% is as likely to show as 12% or 28%), and the counts beside each percentage say how many papers a figure rests on.</p>
+</details></section>
+
+<section id="method"><details class="sec">
+  <summary><h2>Method</h2><p class="lede">Each statement about AI use is read for every use it names; fixed rules then place the paper in a band. The readers are AI models, and no person has checked their readings. <span class="more"></span></p></summary>
+  <p>The corpus is every arXiv preprint announced August 2026&ndash;November 2026 whose primary category is in one of the twelve physics areas, as arXiv&rsquo;s listing of each month gives it. Nothing is sampled. Each paper is read from the source of its first version.</p>
+  <p><strong>Reading the statements.</strong> Every passage of a paper&rsquo;s source that mentions AI is found by searching the source, and the statement is given, with the whole section it sits in, to a reader that records what the statement says and never a category: each use it names, its task (an idea, a derivation, an example, a computation, an experiment, code, checking, a literature search, the language of the text, and so on), whether the model did it or helped the authors do it, how much of the paper it covers, what the authors say they did with the output, what they claim as their own, and whether they say they verified the model&rsquo;s output. Every band on this page is computed from those facts by the same fixed rules as on the mathematics page, without reading any statement again.</p>
+  <p><strong>The readers</strong> are two AI models (Claude), following the same written instructions as for mathematics. A smaller model read every paper first; the larger model read again every paper the first reading put at AI-led or Major, or at Minor naming the content of the research, a computation or experiment, or unspecific research help, or read with low confidence, and also a seeded tenth of each area&rsquo;s papers, drawn before any reading, so that the papers left to the first model are checked on a fair sample. Where the two models&rsquo; levels differ, the larger model read the paper once more and the lower of its two levels is used; where they agree, the larger model&rsquo;s reading stands. In October 2026, in the five smallest areas (hep-lat, hep-ex, nlin, nucl-th, nucl-ex), the larger model read first, and the smaller one read again a seeded tenth and every paper at AI-led or Major. On the seeded tenth, read by both models, the two give the same level for 127 of 130 papers in August 2026 (97.7%), 206 of 215 in September 2026 (95.8%), 244 of 261 in October 2026 (93.5%) and 313 of 327 in November 2026 (95.7%). No person has checked the readings.</p>
+  <p><strong>The levels</strong>, taking the first that the statement supports:</p>
+  <dl class="cats lv">
+    <div><dt><i class="bb1"></i>AI-led</dt><dd>the model did an idea, a result, a derivation, or an example, for the whole paper or its main result; the authors did not redo it, and they claim none of the ideas, derivations or results as their own. Running computations never makes a paper AI-led</dd></div>
+    <div><dt><i class="bb2"></i>Major</dt><dd>the model did such a thing, a computation or an experiment, for the whole paper, its main result or a named part; or it helped with one of these for the whole paper or the main result; or it gave help with the research that the authors themselves call large; or it wrote the code of the whole paper or of the main result. Major means that the statement credits the model with part of the results, or with help across the whole of them. It does not mean that the part is large</dd></div>
+    <div><dt><i class="bb3"></i>Minor</dt><dd>any other use in the research: help with a part, a derivation the model did with nothing said of how much, checking, literature search, help with code, discussion; and proofreading, unless the statement makes clear that only the language was proofread</dd></div>
+    <div><dt><i class="bb5"></i>Not in the research</dt><dd>uses are named and none of them is in the research: AI was used, but only on the text or its presentation (the index calls this level None)</dd></div>
+    <div><dt><i class="bb6"></i>Unspecified</dt><dd>no task is named</dd></div>
+  </dl>
+  <p><strong>Minor, content and Minor, support</strong>, and <strong>the writing bands</strong>, follow the rules given under Method on <a href="../math/index.html#method">the mathematics page</a>, unchanged. They were written for mathematics, and the agreement of the writing bands with a record of writing types was measured on mathematics only.</p>
+  <p><strong>The tab By model</strong> is the one part of the page not read by AI models: the names of models and developers in it are matched by fixed rules in the part of each statement that records a use.</p>
+</details></section>
+
+<section id="disclaimers"><details class="sec">
+  <summary><h2>Disclaimers</h2><p class="lede">Statements are taken at their word and were read by AI models, not checked by a person, and using AI is not misconduct. <span class="more"></span></p></summary>
+  <p><strong>A band records what a statement says.</strong> It takes each statement at its word. A statement that says little places a paper low whatever the authors did, and a band says nothing about whether the physics is correct, original or worth reading. Major is not a measure of size: it says the statement credits a model with part of the results, or with help across all of them.</p>
+  <p><strong>The statements were read by AI models.</strong> Nothing an author states has been verified, or attempted to be verified, and no person has checked the readings. Some months were read with different AI models, which gives slightly different numbers.</p>
+  <p><strong>Names that do other jobs.</strong> In 241 <span class="nw">astro-ph</span> papers the only AI term the search found is &ldquo;Gemini&rdquo;, which can name the Gemini Observatory and its instruments, and in 58 <span class="nw">cond-mat</span> papers it is &ldquo;AI&rdquo;, which can name the symmetry class AI. The readers were told of both, but their readings of these papers have not been checked by eye.</p>
+  <p><strong>Using AI is not misconduct.</strong> Nothing here is intended as an accusation. The point of the study is the shape of the trend, not any individual paper.</p>
+  <p><strong>Four months.</strong> These are all twelve physics areas on arXiv, in August 2026&ndash;November 2026 only; other months may look different.</p>
+</details></section>
+
+<footer class="foot"><p>A study directed by <a href="https://kimballmartin.github.io/">Kimball Martin</a> using Claude. Corpus: every preprint announced August 2026&ndash;November 2026 in the twelve arXiv physics areas, from the arXiv source of its first version. Page generated 3 December 2026.</p></footer>
+</div>
+<script id="page-data" type="application/json">{"months":[{"st":"2026-08","label":"August 2026","short":"Aug","year":"2026"},{"st":"2026-09","label":"September 2026","short":"Sep","year":"2026"},{"st":"2026-10","label":"October 2026","short":"Oct","year":"2026"},{"st":"2026-11","label":"November 2026","short":"Nov","year":"2026"}],"small":100,"models":{"labels":["OpenAI (ChatGPT, GPT, Codex)","Anthropic (Claude)","Google (Gemini)","Microsoft or GitHub (Copilot)","DeepSeek","xAI (Grok)","Meta (Llama)","Alibaba (Qwen)","Mistral","Harmonic (Aristotle)","Axiom (AxiomProver)","others (Kimi, Doubao, ERNIE and the like)"],"shown":5,"start":"2026-08","min":100,"small":20},"smallKinds":["area","cat"],"catLabels":{"astro-ph":"Astrophysics (astro-ph)","cond-mat":"Condensed Matter (cond-mat)","gr-qc":"General Relativity and Quantum Cosmology (gr-qc)","hep-ex":"High Energy Physics \u2013 Experiment (hep-ex)","hep-lat":"High Energy Physics \u2013 Lattice (hep-lat)","hep-ph":"High Energy Physics \u2013 Phenomenology (hep-ph)","hep-th":"High Energy Physics \u2013 Theory (hep-th)","nlin":"Nonlinear Sciences (nlin)","nucl-ex":"Nuclear Experiment (nucl-ex)","nucl-th":"Nuclear Theory (nucl-th)","physics":"Physics (physics)","quant-ph":"Quantum Physics (quant-ph)","astro-ph.CO":"Cosmology and Nongalactic Astrophysics (astro-ph.CO)","astro-ph.EP":"Earth and Planetary Astrophysics (astro-ph.EP)","astro-ph.GA":"Astrophysics of Galaxies (astro-ph.GA)","astro-ph.HE":"High Energy Astrophysical Phenomena (astro-ph.HE)","astro-ph.IM":"Instrumentation and Methods for Astrophysics (astro-ph.IM)","astro-ph.SR":"Solar and Stellar Astrophysics (astro-ph.SR)","cond-mat.dis-nn":"Disordered Systems and Neural Networks (cond-mat.dis-nn)","cond-mat.mes-hall":"Mesoscale and Nanoscale Physics (cond-mat.mes-hall)","cond-mat.mtrl-sci":"Materials Science (cond-mat.mtrl-sci)","cond-mat.other":"Other Condensed Matter (cond-mat.other)","cond-mat.quant-gas":"Quantum Gases (cond-mat.quant-gas)","cond-mat.soft":"Soft Condensed Matter (cond-mat.soft)","cond-mat.stat-mech":"Statistical Mechanics (cond-mat.stat-mech)","cond-mat.str-el":"Strongly Correlated Electrons (cond-mat.str-el)","cond-mat.supr-con":"Superconductivity (cond-mat.supr-con)","nlin.AO":"Adaptation and Self-Organizing Systems (nlin.AO)","nlin.CD":"Chaotic Dynamics (nlin.CD)","nlin.CG":"Cellular Automata and Lattice Gases (nlin.CG)","nlin.PS":"Pattern Formation and Solitons (nlin.PS)","nlin.SI":"Exactly Solvable and Integrable Systems (nlin.SI)","physics.acc-ph":"Accelerator Physics (physics.acc-ph)","physics.ao-ph":"Atmospheric and Oceanic Physics (physics.ao-ph)","physics.app-ph":"Applied Physics (physics.app-ph)","physics.atm-clus":"Atomic and Molecular Clusters (physics.atm-clus)","physics.atom-ph":"Atomic Physics (physics.atom-ph)","physics.bio-ph":"Biological Physics (physics.bio-ph)","physics.chem-ph":"Chemical Physics (physics.chem-ph)","physics.class-ph":"Classical Physics (physics.class-ph)","physics.comp-ph":"Computational Physics (physics.comp-ph)","physics.data-an":"Data Analysis, Statistics and Probability (physics.data-an)","physics.ed-ph":"Physics Education (physics.ed-ph)","physics.flu-dyn":"Fluid Dynamics (physics.flu-dyn)","physics.gen-ph":"General Physics (physics.gen-ph)","physics.geo-ph":"Geophysics (physics.geo-ph)","physics.hist-ph":"History and Philosophy of Physics (physics.hist-ph)","physics.ins-det":"Instrumentation and Detectors (physics.ins-det)","physics.med-ph":"Medical Physics (physics.med-ph)","physics.optics":"Optics (physics.optics)","physics.plasm-ph":"Plasma Physics (physics.plasm-ph)","physics.pop-ph":"Popular Physics (physics.pop-ph)","physics.soc-ph":"Physics and Society (physics.soc-ph)","physics.space-ph":"Space Physics (physics.space-ph)"},"words":{"field":"physics","Field":"Physics","unit":"category","units":"categories","group":"area","groups":"areas","papersOf":"the papers examined"},"bands":["AI-led","Major","Minor, content","Minor, support","Not in the research","Unspecified","Says no AI was used","No AI statement"],"wbands":["Drafted the text","Helped write, or drafted a part","Edited the language or translated","The authors' own text","Unspecified","Says no AI was used","No AI statement"],"wcls":["wb1","wb2","wb3","wb4","wb6","wb7","wb8"],"rtasks":["idea","result","derivation","example","computation","code","experiment","literature","checking","formalisation","exploration"],"datasets":[{"key":"all","kind":"all","name":"all of physics","cats":["astro-ph","cond-mat","gr-qc","hep-ex","hep-lat","hep-ph","hep-th","nlin","nucl-ex","nucl-th","physics","quant-ph"],"area":null,"m":[{"N":7461,"S":8213,"b":[19,103,122,365,228,23,13,6588],"wb":[28,128,405,204,95,13,6588],"td":[37,5,46,14,32,108,0,56,123,6,27],"th":[19,5,73,8,42,203,1,50,89,6,44],"vf":[14,58],"md":[860,180,5,504,176,19,461,307,67,24,16,4,0,0,2,0,0,5,304,155,28,6,8,0,0,0,0,0,0,3,11,3]},{"N":9501,"S":10336,"b":[36,310,296,673,299,26,26,7835],"wb":[53,272,767,370,178,26,7835],"td":[119,19,134,36,71,207,1,105,263,6,46],"th":[58,16,214,16,105,438,0,150,205,9,89],"vf":[18,175],"md":[1640,289,4,951,400,21,987,628,116,28,12,7,2,5,5,0,0,12,618,277,39,2,7,2,0,0,1,0,0,5,27,8]},{"N":9253,"S":10010,"b":[31,387,410,936,316,42,21,7110],"wb":[86,408,913,472,243,21,7110],"td":[102,33,171,34,124,334,3,140,369,19,46],"th":[51,29,282,21,164,620,3,163,330,14,138],"vf":[21,222],"md":[2122,348,7,1140,634,44,1222,1044,111,31,33,6,1,9,1,2,0,13,636,460,21,8,9,1,0,0,0,1,0,4,31,6]},{"N":9754,"S":10512,"b":[34,421,567,1315,344,50,34,6989],"wb":[117,617,1190,566,241,34,6989],"td":[88,26,172,23,159,469,6,225,498,19,55],"th":[56,10,394,22,250,875,1,254,460,15,137],"vf":[18,246],"md":[2731,420,12,1478,833,52,1460,1502,161,38,42,9,2,11,3,1,0,20,674,742,35,6,15,1,1,1,1,0,0,2,40,6]}]},{"key":"area-astro-ph","kind":"area","name":"Astrophysics (astro-ph)","short":"astro-ph","cats":["astro-ph.CO","astro-ph.EP","astro-ph.GA","astro-ph.HE","astro-ph.IM","astro-ph.SR"],"area":null,"single":false,"m":[{"N":1678,"S":1732,"b":[1,5,8,78,65,3,3,1515],"wb":[2,23,92,38,5,3,1515],"td":[1,1,2,0,2,25,0,7,13,0,0],"th":[1,1,2,0,5,49,0,6,7,0,5],"vf":[1,2],"md":[160,33,4,99,28,2,72,59,19,7,1,0,0,0,1,0,0,1,48,39,10,1,0,0,0,0,0,0,0,1,2,1]},{"N":1981,"S":2036,"b":[1,22,15,159,80,10,9,1685],"wb":[1,31,173,76,6,9,1685],"td":[5,0,1,0,10,48,0,7,34,0,4],"th":[1,0,3,0,12,117,0,14,19,0,3],"vf":[0,13],"md":[287,43,3,183,61,5,136,132,32,8,2,1,0,0,2,0,0,1,89,80,10,1,1,0,0,0,1,0,0,1,4,2]},{"N":1965,"S":1995,"b":[1,29,30,199,94,13,6,1593],"wb":[10,48,205,86,17,6,1593],"td":[4,3,3,0,20,76,0,17,39,0,4],"th":[3,1,5,1,20,145,0,20,26,0,11],"vf":[0,19],"md":[366,50,4,196,120,16,183,202,38,15,12,3,1,2,1,0,0,6,81,100,9,2,2,1,0,0,0,0,0,1,12,2]},{"N":2024,"S":2062,"b":[1,37,48,279,76,5,10,1568],"wb":[20,76,210,124,16,10,1568],"td":[4,2,4,0,32,115,1,36,69,0,7],"th":[2,0,13,0,26,183,1,18,49,1,10],"vf":[0,30],"md":[446,67,4,250,129,12,186,275,42,15,12,0,0,0,1,0,0,2,74,158,8,3,7,0,0,0,0,0,0,0,2,0]}]},{"key":"area-cond-mat","kind":"area","name":"Condensed Matter (cond-mat)","short":"cond-mat","cats":["cond-mat.dis-nn","cond-mat.mes-hall","cond-mat.mtrl-sci","cond-mat.other","cond-mat.quant-gas","cond-mat.soft","cond-mat.stat-mech","cond-mat.str-el","cond-mat.supr-con"],"area":null,"single":false,"m":[{"N":1518,"S":1839,"b":[2,14,18,54,27,1,2,1400],"wb":[3,21,52,30,10,2,1400],"td":[4,1,8,1,7,14,0,7,17,0,4],"th":[2,1,14,1,9,33,0,5,19,1,6],"vf":[2,11],"md":[116,19,0,64,33,4,60,53,14,1,4,0,0,0,0,0,0,3,33,23,5,1,1,0,0,0,0,0,0,1,3,1]},{"N":1766,"S":2152,"b":[2,29,32,89,39,4,0,1571],"wb":[6,27,104,45,13,0,1571],"td":[5,2,8,3,7,27,1,10,28,0,0],"th":[5,0,22,1,14,63,0,13,22,0,15],"vf":[2,12],"md":[195,38,0,108,49,5,118,73,8,5,2,1,1,2,2,0,0,1,72,33,2,0,1,0,0,0,0,0,0,0,5,0]},{"N":1736,"S":2093,"b":[2,46,54,137,39,2,1,1455],"wb":[6,60,121,72,21,1,1455],"td":[6,2,15,1,16,45,0,16,51,4,4],"th":[2,1,35,1,33,104,1,19,45,1,19],"vf":[1,26],"md":[280,32,1,168,80,2,151,167,9,2,1,1,0,1,0,0,0,2,78,89,0,0,0,0,0,0,0,0,0,1,4,1]},{"N":1778,"S":2104,"b":[4,67,73,204,49,2,7,1372],"wb":[20,95,182,80,22,7,1372],"td":[12,2,21,3,30,72,0,40,92,2,18],"th":[6,2,52,4,43,136,0,31,50,2,15],"vf":[1,45],"md":[399,60,0,217,122,14,208,227,18,7,13,3,1,3,0,0,0,3,93,120,2,0,1,1,0,0,0,0,0,0,9,1]}]},{"key":"area-gr-qc","kind":"area","name":"General Relativity and Quantum Cosmology (gr-qc)","short":"gr-qc","cats":["gr-qc"],"area":null,"single":true,"m":[{"N":431,"S":431,"b":[1,4,4,14,7,1,1,399],"wb":[2,4,12,8,5,1,399],"td":[2,0,1,0,0,4,0,4,6,0,1],"th":[1,1,1,0,3,6,0,3,1,0,3],"vf":[0,1],"md":[31,8,1,17,6,1,16,9,2,0,1,2,0,0,0,0,0,0,11,4,1,0,1,0,0,0,0,0,0,0,2,0]},{"N":579,"S":580,"b":[0,9,7,35,10,0,1,517],"wb":[0,6,27,22,6,1,517],"td":[0,0,3,0,1,4,0,4,8,0,0],"th":[0,0,4,0,7,24,0,6,16,0,3],"vf":[0,5],"md":[61,10,0,34,17,0,33,32,4,0,0,0,0,0,0,0,0,0,16,15,3,0,0,0,0,0,0,0,0,0,0,0]},{"N":524,"S":527,"b":[0,16,23,56,12,1,1,415],"wb":[5,18,48,27,10,1,415],"td":[3,0,3,1,6,18,0,9,22,1,4],"th":[1,0,17,1,9,34,0,10,23,0,11],"vf":[0,14],"md":[108,18,0,63,27,1,67,48,3,0,1,0,0,0,0,0,0,0,41,22,0,0,0,0,0,0,0,0,0,0,0,0]},{"N":562,"S":563,"b":[1,14,29,75,28,6,2,407],"wb":[7,24,71,39,12,2,407],"td":[3,0,5,1,4,12,0,12,25,0,1],"th":[2,1,17,1,15,43,0,16,39,0,11],"vf":[0,7],"md":[153,30,1,90,33,1,81,70,4,2,1,0,0,0,0,0,0,1,50,37,1,0,1,0,0,0,0,0,0,1,1,1]}]},{"key":"area-hep-ex","kind":"area","name":"High Energy Physics \u2013 Experiment (hep-ex)","short":"hep-ex","cats":["hep-ex"],"area":null,"single":true,"m":[{"N":97,"S":98,"b":[0,3,0,3,1,0,0,90],"wb":[1,2,3,1,0,0,90],"td":[1,0,0,0,1,2,0,1,1,0,0],"th":[1,1,0,0,1,4,0,0,0,0,2],"vf":[0,0],"md":[7,2,0,4,1,0,1,4,0,1,0,0,0,0,0,0,0,0,0,3,0,1,0,0,0,0,0,0,0,0,0,0]},{"N":128,"S":130,"b":[0,0,1,7,3,0,0,117],"wb":[0,3,6,2,0,0,117],"td":[0,0,0,0,0,1,0,1,1,0,0],"th":[0,0,1,0,1,6,0,2,1,0,0],"vf":[0,0],"md":[11,3,0,5,3,1,6,4,0,0,1,0,0,0,0,0,0,0,3,1,0,0,1,0,0,0,0,0,0,0,0,0]},{"N":117,"S":117,"b":[0,2,2,5,3,0,0,105],"wb":[0,5,5,2,0,0,105],"td":[0,0,0,0,2,2,0,2,0,0,1],"th":[0,0,0,0,2,7,0,1,3,0,1],"vf":[0,2],"md":[12,5,0,6,1,0,4,4,0,0,0,0,0,0,0,0,0,0,3,3,0,0,0,0,0,0,0,0,0,0,0,0]},{"N":101,"S":101,"b":[1,2,1,6,1,0,1,89],"wb":[1,4,4,2,0,1,89],"td":[0,0,1,0,2,3,0,1,1,0,0],"th":[0,0,0,0,0,6,0,1,2,0,0],"vf":[1,2],"md":[11,2,0,5,4,0,7,6,0,0,0,0,0,0,0,0,0,0,3,2,0,0,0,0,0,0,0,0,0,0,0,0]}]},{"key":"area-hep-lat","kind":"area","name":"High Energy Physics \u2013 Lattice (hep-lat)","short":"hep-lat","cats":["hep-lat"],"area":null,"single":true,"m":[{"N":38,"S":38,"b":[0,3,2,3,1,0,0,29],"wb":[0,0,2,4,3,0,29],"td":[0,0,1,0,0,1,0,1,1,0,0],"th":[0,0,2,0,0,4,0,0,1,0,0],"vf":[0,2],"md":[9,1,0,5,3,0,3,6,2,0,0,0,0,0,0,0,0,0,1,3,1,0,0,0,0,0,0,0,0,0,0,0]},{"N":49,"S":49,"b":[0,3,1,3,0,0,0,42],"wb":[0,3,1,3,0,0,42],"td":[0,0,0,0,0,0,0,1,1,0,0],"th":[0,0,1,0,2,5,0,2,2,0,1],"vf":[0,2],"md":[7,1,0,3,3,0,3,4,2,0,0,0,0,0,0,0,0,0,1,2,0,0,0,0,0,0,0,0,0,0,0,0]},{"N":56,"S":56,"b":[2,3,0,8,1,0,0,42],"wb":[1,4,4,4,1,0,42],"td":[0,0,4,0,2,4,0,3,2,1,1],"th":[1,0,1,0,0,5,0,0,4,0,0],"vf":[1,3],"md":[14,3,0,8,3,0,6,8,0,0,0,0,0,0,0,0,0,0,3,5,0,0,0,0,0,0,0,0,0,0,0,0]},{"N":93,"S":93,"b":[0,5,5,15,6,0,0,62],"wb":[2,6,13,6,4,0,62],"td":[1,0,3,0,0,4,0,0,4,0,1],"th":[0,0,4,0,4,11,0,1,5,0,3],"vf":[0,1],"md":[31,3,0,16,12,0,15,25,0,0,0,0,0,0,0,0,0,0,3,13,0,0,0,0,0,0,0,0,0,0,0,0]}]},{"key":"area-hep-ph","kind":"area","name":"High Energy Physics \u2013 Phenomenology (hep-ph)","short":"hep-ph","cats":["hep-ph"],"area":null,"single":true,"m":[{"N":501,"S":504,"b":[0,3,2,14,11,2,1,468],"wb":[2,6,17,5,2,1,468],"td":[0,1,0,0,1,6,0,0,5,0,1],"th":[0,0,0,0,3,9,0,1,3,0,1],"vf":[0,1],"md":[32,5,0,16,11,1,18,16,3,0,1,1,0,0,0,0,0,0,7,8,1,0,0,0,0,0,0,0,0,0,1,0]},{"N":736,"S":740,"b":[3,11,14,41,22,0,2,643],"wb":[3,7,35,38,8,2,643],"td":[5,1,4,0,8,12,0,7,19,0,1],"th":[1,0,3,0,7,24,0,6,13,0,2],"vf":[1,3],"md":[91,8,1,57,26,0,57,45,7,0,0,2,0,0,0,0,0,2,31,21,3,0,0,2,0,0,0,0,0,0,4,2]},{"N":680,"S":684,"b":[2,15,14,74,18,5,2,550],"wb":[6,19,54,39,10,2,550],"td":[0,2,3,0,9,30,0,7,35,0,4],"th":[0,1,9,0,9,39,0,8,23,0,5],"vf":[2,5],"md":[128,16,0,66,46,5,77,72,6,1,5,0,0,0,0,0,0,1,33,31,1,0,1,0,0,0,0,0,0,0,1,0]},{"N":735,"S":735,"b":[1,15,27,96,18,8,2,568],"wb":[4,36,67,44,14,2,568],"td":[3,1,6,1,6,28,0,7,35,0,4],"th":[3,1,11,0,13,63,0,16,23,1,9],"vf":[1,11],"md":[165,20,0,81,64,2,94,110,6,1,0,1,0,1,1,0,0,1,30,48,1,1,0,0,0,0,1,0,0,0,4,1]}]},{"key":"area-hep-th","kind":"area","name":"High Energy Physics \u2013 Theory (hep-th)","short":"hep-th","cats":["hep-th"],"area":null,"single":true,"m":[{"N":420,"S":420,"b":[1,14,17,23,18,6,0,341],"wb":[3,11,30,22,13,0,341],"td":[6,0,6,0,3,9,0,3,17,0,2],"th":[1,0,6,0,8,8,0,2,13,1,9],"vf":[1,9],"md":[79,9,0,53,17,5,58,24,3,1,5,0,0,0,0,0,0,0,41,8,1,0,3,0,0,0,0,0,0,0,0,0]},{"N":511,"S":511,"b":[0,29,29,54,17,4,2,376],"wb":[3,20,52,35,23,2,376],"td":[3,0,16,0,6,17,0,12,36,0,8],"th":[2,0,18,2,13,25,0,10,15,0,11],"vf":[0,14],"md":[133,16,0,64,53,1,98,67,6,0,1,0,0,0,0,0,0,0,45,16,2,0,1,0,0,0,0,0,0,0,0,0]},{"N":614,"S":615,"b":[6,44,71,100,21,9,2,361],"wb":[8,42,81,66,54,2,361],"td":[6,3,27,4,11,19,0,15,50,0,2],"th":[7,2,57,0,23,45,0,19,58,1,28],"vf":[4,16],"md":[251,37,0,115,99,3,169,131,13,2,2,0,0,1,0,0,0,0,75,36,2,1,1,0,0,0,0,0,0,0,1,0]},{"N":679,"S":679,"b":[1,89,101,152,18,14,1,303],"wb":[8,86,129,87,65,1,303],"td":[21,4,32,5,20,55,0,30,86,2,4],"th":[7,1,88,1,46,54,0,31,92,0,37],"vf":[0,33],"md":[375,66,0,154,155,4,245,206,15,1,2,0,0,2,1,0,0,3,92,61,1,0,0,0,0,0,0,0,0,0,5,0]}]},{"key":"area-nlin","kind":"area","name":"Nonlinear Sciences (nlin)","short":"nlin","cats":["nlin.AO","nlin.CD","nlin.CG","nlin.PS","nlin.SI"],"area":null,"single":false,"m":[{"N":93,"S":95,"b":[0,1,0,3,6,0,0,83],"wb":[0,0,9,1,0,0,83],"td":[0,0,0,0,0,0,0,0,1,0,0],"th":[0,0,1,0,0,4,0,0,0,0,1],"vf":[0,1],"md":[10,4,0,5,1,0,4,3,0,0,0,0,0,0,0,0,0,0,3,2,0,0,0,0,0,0,0,0,0,0,0,0]},{"N":111,"S":113,"b":[0,1,0,4,4,0,0,102],"wb":[1,0,6,2,0,0,102],"td":[0,0,0,0,0,4,0,1,0,0,0],"th":[0,0,0,0,0,0,0,0,1,0,1],"vf":[0,1],"md":[9,1,0,6,2,0,5,4,1,0,0,0,0,0,0,0,0,0,3,2,1,0,0,0,0,0,0,0,0,0,0,0]},{"N":119,"S":125,"b":[1,3,5,7,1,0,0,102],"wb":[2,0,8,4,3,0,102],"td":[0,2,1,0,3,5,0,0,6,0,0],"th":[0,0,2,0,2,4,0,1,2,0,3],"vf":[1,3],"md":[17,0,0,9,8,0,14,9,2,0,0,1,0,0,0,0,0,0,7,2,0,0,0,0,0,0,0,0,0,0,1,0]},{"N":114,"S":116,"b":[0,6,10,10,6,0,0,82],"wb":[4,7,12,5,4,0,82],"td":[2,0,4,0,6,8,0,2,8,0,1],"th":[0,0,7,0,1,9,0,2,3,0,4],"vf":[0,4],"md":[32,4,0,22,6,1,10,20,2,1,1,1,0,0,0,0,0,0,5,15,0,1,1,0,0,0,0,0,0,0,1,0]}]},{"key":"area-nucl-ex","kind":"area","name":"Nuclear Experiment (nucl-ex)","short":"nucl-ex","cats":["nucl-ex"],"area":null,"single":true,"m":[{"N":40,"S":42,"b":[0,0,0,0,1,0,0,39],"wb":[0,0,0,1,0,0,39],"td":[0,0,0,0,0,0,0,0,0,0,0],"th":[0,0,0,0,0,0,0,0,0,0,0],"vf":[0,0],"md":[1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"N":42,"S":43,"b":[0,0,0,0,0,0,0,42],"wb":[0,0,0,0,0,0,42],"td":[0,0,0,0,0,0,0,0,0,0,0],"th":[0,0,0,0,0,0,0,0,0,0,0],"vf":[0,0],"md":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"N":43,"S":45,"b":[0,0,1,1,0,0,0,41],"wb":[0,1,0,1,0,0,41],"td":[0,0,0,0,0,0,0,0,0,0,0],"th":[0,0,0,0,1,2,0,1,1,0,0],"vf":[0,0],"md":[2,0,0,1,1,0,1,2,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0]},{"N":46,"S":47,"b":[0,0,0,3,0,0,0,43],"wb":[0,0,3,0,0,0,43],"td":[0,0,0,0,0,0,0,0,1,0,0],"th":[0,0,0,0,0,1,0,1,0,0,0],"vf":[0,0],"md":[3,0,0,2,1,0,1,3,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0]}]},{"key":"area-nucl-th","kind":"area","name":"Nuclear Theory (nucl-th)","short":"nucl-th","cats":["nucl-th"],"area":null,"single":true,"m":[{"N":125,"S":127,"b":[1,0,1,2,4,0,0,117],"wb":[0,0,6,1,1,0,117],"td":[0,0,1,0,1,1,0,1,1,0,0],"th":[0,0,1,0,0,1,0,0,0,0,0],"vf":[1,0],"md":[8,1,0,6,1,2,4,2,0,0,2,0,0,0,0,0,0,0,3,1,0,0,2,0,0,0,0,0,0,0,0,0]},{"N":168,"S":170,"b":[0,3,0,10,4,0,0,151],"wb":[1,2,9,5,0,0,151],"td":[0,0,0,0,1,4,0,0,0,0,0],"th":[0,0,0,0,0,6,0,1,1,0,2],"vf":[0,2],"md":[17,3,0,8,6,0,7,7,4,2,0,1,0,0,0,0,0,0,2,3,3,0,0,0,0,0,0,0,0,0,1,0]},{"N":148,"S":151,"b":[0,2,2,7,2,0,0,135],"wb":[1,1,8,2,1,0,135],"td":[0,0,0,0,2,1,0,1,2,0,0],"th":[0,0,2,0,0,6,0,1,1,0,1],"vf":[0,2],"md":[13,3,1,6,4,1,9,4,0,0,1,0,0,0,0,0,0,1,5,1,0,0,0,0,0,0,0,0,0,0,1,0]},{"N":173,"S":175,"b":[0,3,3,11,6,2,0,148],"wb":[1,2,13,6,3,0,148],"td":[0,0,0,0,1,4,0,2,4,0,0],"th":[0,1,3,0,3,6,0,4,5,0,1],"vf":[0,3],"md":[25,4,0,15,6,1,10,12,5,0,1,0,0,0,0,0,0,0,6,6,2,0,1,0,0,0,0,0,0,0,0,0]}]},{"key":"area-physics","kind":"area","name":"Physics (physics)","short":"physics","cats":["physics.acc-ph","physics.ao-ph","physics.app-ph","physics.atm-clus","physics.atom-ph","physics.bio-ph","physics.chem-ph","physics.class-ph","physics.comp-ph","physics.data-an","physics.ed-ph","physics.flu-dyn","physics.gen-ph","physics.geo-ph","physics.hist-ph","physics.ins-det","physics.med-ph","physics.optics","physics.plasm-ph","physics.pop-ph","physics.soc-ph","physics.space-ph"],"area":null,"single":false,"m":[{"N":1253,"S":1587,"b":[1,13,9,62,57,4,4,1103],"wb":[3,17,89,28,9,4,1103],"td":[1,0,2,1,4,19,0,7,15,0,4],"th":[2,0,4,0,5,38,0,9,11,0,0],"vf":[0,9],"md":[146,38,0,83,25,2,57,64,11,7,1,1,0,0,1,0,0,1,36,41,2,3,0,0,0,0,0,0,0,1,3,1]},{"N":1635,"S":1982,"b":[3,28,25,110,61,2,2,1404],"wb":[4,36,127,51,11,2,1404],"td":[3,1,2,2,19,44,0,13,24,0,6],"th":[4,2,15,0,17,79,0,24,30,2,6],"vf":[1,21],"md":[229,45,0,130,54,1,111,106,18,5,1,2,0,0,0,0,0,3,62,58,6,1,1,0,0,0,0,0,0,2,5,2]},{"N":1526,"S":1841,"b":[2,40,24,110,76,5,2,1267],"wb":[14,40,129,64,10,2,1267],"td":[5,5,2,1,24,55,3,11,32,0,3],"th":[2,0,8,2,16,79,1,14,15,0,7],"vf":[1,35],"md":[257,52,0,135,70,7,108,142,17,6,4,1,0,4,0,0,0,2,47,78,5,4,0,0,0,0,0,0,0,1,7,1]},{"N":1789,"S":2146,"b":[2,46,79,211,84,2,5,1360],"wb":[18,92,214,80,20,5,1360],"td":[3,0,14,1,23,87,0,27,68,0,3],"th":[6,0,39,0,49,174,0,41,53,3,7],"vf":[2,36],"md":[424,57,2,265,102,11,199,239,28,3,7,2,1,4,0,0,0,6,102,148,10,1,1,0,1,1,0,0,0,1,11,3]}]},{"key":"area-quant-ph","kind":"area","name":"Quantum Physics (quant-ph)","short":"quant-ph","cats":["quant-ph"],"area":null,"single":true,"m":[{"N":1267,"S":1300,"b":[12,43,61,109,30,6,2,1004],"wb":[12,44,93,65,47,2,1004],"td":[22,2,25,12,13,27,0,25,46,6,15],"th":[11,1,42,7,8,47,1,24,34,4,17],"vf":[9,22],"md":[261,59,0,152,50,2,168,67,13,7,1,0,0,0,0,0,0,0,121,23,7,0,1,0,0,0,0,0,0,0,0,0]},{"N":1795,"S":1830,"b":[27,175,172,161,59,6,10,1185],"wb":[34,137,227,91,111,10,1185],"td":[98,15,100,31,19,46,0,49,112,6,27],"th":[45,14,147,13,32,89,0,72,85,7,45],"vf":[14,102],"md":[600,121,0,353,126,8,413,154,34,8,5,0,1,3,1,0,0,5,294,46,9,0,2,0,0,0,0,0,0,2,8,2]},{"N":1725,"S":1761,"b":[15,187,184,232,49,7,7,1044],"wb":[33,170,250,105,116,7,1044],"td":[78,16,113,27,29,79,0,59,130,13,23],"th":[35,24,146,16,49,150,1,69,129,12,52],"vf":[11,97],"md":[674,132,1,367,175,9,433,255,23,5,7,0,0,1,0,2,0,1,263,92,4,1,5,0,0,0,0,1,0,1,4,2]},{"N":1660,"S":1691,"b":[23,137,191,253,52,11,6,987],"wb":[32,189,272,93,81,6,987],"td":[39,17,82,12,35,81,5,68,105,15,16],"th":[30,4,160,16,50,189,0,92,139,8,40],"vf":[13,74],"md":[667,107,5,361,199,6,404,309,41,8,5,2,0,1,0,1,0,4,216,132,10,0,3,0,0,0,0,0,0,0,7,0]}]},{"key":"cat-astro-ph.CO","kind":"cat","name":"Cosmology and Nongalactic Astrophysics (astro-ph.CO)","cats":["astro-ph.CO"],"area":"Astrophysics (astro-ph)","m":[{"N":226,"S":226,"b":[1,1,4,7,6,1,1,205],"wb":[1,3,8,5,3,1,205],"td":[1,1,1,0,0,3,0,0,2,0,0],"th":[0,1,2,0,2,6,0,1,0,0,1],"vf":[1,0],"md":[20,3,0,13,4,0,10,5,3,2,0,0,0,0,0,0,0,1,6,2,3,1,0,0,0,0,0,0,0,1,1,1]},{"N":252,"S":252,"b":[1,6,4,22,11,1,0,207],"wb":[0,5,20,18,2,0,207],"td":[2,0,1,0,3,8,0,1,10,0,1],"th":[0,0,1,0,3,19,0,2,5,0,0],"vf":[0,1],"md":[45,3,0,34,8,0,24,24,1,0,0,0,0,0,0,0,0,1,17,16,0,0,0,0,0,0,0,0,0,1,1,1]},{"N":283,"S":283,"b":[0,3,13,40,9,0,0,218],"wb":[0,11,27,24,3,0,218],"td":[0,0,1,0,4,15,0,7,11,0,1],"th":[1,1,1,0,8,29,0,3,8,0,1],"vf":[0,1],"md":[65,10,0,34,21,3,30,41,3,2,3,0,0,0,0,0,0,1,10,23,1,0,0,0,0,0,0,0,0,0,1,0]},{"N":322,"S":322,"b":[0,8,12,77,7,0,1,217],"wb":[3,18,47,34,2,1,217],"td":[1,0,1,0,6,33,0,8,22,0,0],"th":[0,0,4,0,8,47,0,4,14,0,0],"vf":[0,6],"md":[104,11,0,58,35,4,46,74,5,2,4,0,0,0,1,0,0,2,15,41,0,0,2,0,0,0,0,0,0,0,2,0]}]},{"key":"cat-astro-ph.EP","kind":"cat","name":"Earth and Planetary Astrophysics (astro-ph.EP)","cats":["astro-ph.EP"],"area":"Astrophysics (astro-ph)","m":[{"N":202,"S":217,"b":[0,0,1,15,8,0,0,178],"wb":[0,6,12,6,0,0,178],"td":[0,0,0,0,0,1,0,1,1,0,0],"th":[0,0,0,0,1,14,0,1,1,0,3],"vf":[0,0],"md":[24,4,1,14,6,0,9,11,5,2,0,0,0,0,0,0,0,0,4,9,1,0,0,0,0,0,0,0,0,0,0,0]},{"N":270,"S":288,"b":[0,3,2,27,7,3,2,226],"wb":[0,5,23,12,2,2,226],"td":[0,0,0,0,2,8,0,1,4,0,1],"th":[1,0,0,0,1,21,0,2,2,0,1],"vf":[0,2],"md":[42,7,1,24,11,0,21,20,5,1,0,0,0,0,0,0,0,0,12,11,1,0,0,0,0,0,0,0,0,0,0,0]},{"N":212,"S":216,"b":[1,2,2,19,12,0,1,175],"wb":[2,1,24,9,0,1,175],"td":[1,1,0,0,2,12,0,1,4,0,1],"th":[1,0,1,0,0,11,0,1,2,0,0],"vf":[0,2],"md":[36,8,1,17,11,0,16,16,5,2,0,1,0,0,0,0,0,0,7,7,2,1,0,0,0,0,0,0,0,0,1,0]},{"N":233,"S":247,"b":[0,9,4,37,8,0,2,173],"wb":[3,10,27,16,2,2,173],"td":[0,0,2,0,6,13,0,4,8,0,0],"th":[1,0,0,0,5,31,0,3,3,0,1],"vf":[0,9],"md":[58,10,0,33,15,0,23,32,5,5,0,0,0,0,0,0,0,0,13,19,1,0,0,0,0,0,0,0,0,0,0,0]}]},{"key":"cat-astro-ph.GA","kind":"cat","name":"Astrophysics of Galaxies (astro-ph.GA)","cats":["astro-ph.GA"],"area":"Astrophysics (astro-ph)","m":[{"N":363,"S":369,"b":[0,3,0,23,13,0,0,324],"wb":[0,6,24,9,0,0,324],"td":[0,0,1,0,2,7,0,5,5,0,0],"th":[0,0,0,0,0,13,0,2,1,0,1],"vf":[0,2],"md":[39,7,1,24,8,1,17,17,5,2,1,0,0,0,0,0,0,0,10,12,2,0,0,0,0,0,0,0,0,0,0,0]},{"N":533,"S":539,"b":[0,5,4,54,20,3,1,446],"wb":[0,10,56,20,0,1,446],"td":[3,0,0,0,1,11,0,3,7,0,1],"th":[0,0,0,0,4,43,0,6,3,0,1],"vf":[0,4],"md":[86,14,1,53,19,1,42,41,10,3,0,0,0,0,1,0,0,0,25,25,2,0,0,0,0,0,1,0,0,0,1,1]},{"N":518,"S":521,"b":[0,10,6,49,28,2,2,421],"wb":[4,11,59,19,2,2,421],"td":[0,1,0,0,5,16,0,4,9,0,0],"th":[1,0,2,0,5,37,0,12,7,0,5],"vf":[0,9],"md":[95,11,2,53,31,6,42,57,11,4,4,0,0,1,1,0,0,1,19,32,1,0,1,0,0,0,0,0,0,0,2,0]},{"N":537,"S":542,"b":[1,9,10,76,27,3,0,411],"wb":[7,23,67,24,5,0,411],"td":[1,0,1,0,10,32,0,11,16,0,1],"th":[1,0,1,0,4,53,1,7,14,0,3],"vf":[0,7],"md":[126,13,2,70,43,3,63,81,20,3,3,0,0,0,0,0,0,0,21,44,4,1,0,0,0,0,0,0,0,0,0,0]}]},{"key":"cat-astro-ph.HE","kind":"cat","name":"High Energy Astrophysical Phenomena (astro-ph.HE)","cats":["astro-ph.HE"],"area":"Astrophysics (astro-ph)","m":[{"N":352,"S":354,"b":[0,1,1,12,10,0,0,328],"wb":[0,2,16,6,0,0,328],"td":[0,0,0,0,0,3,0,0,3,0,0],"th":[0,0,0,0,1,7,0,0,2,0,0],"vf":[0,0],"md":[24,6,1,16,2,0,13,7,0,0,0,0,0,0,0,0,0,0,11,5,0,0,0,0,0,0,0,0,0,0,0,0]},{"N":406,"S":411,"b":[0,2,2,23,16,0,1,362],"wb":[0,3,36,4,0,1,362],"td":[0,0,0,0,1,8,0,0,6,0,0],"th":[0,0,1,0,2,13,0,0,5,0,0],"vf":[0,1],"md":[43,7,0,26,10,2,21,16,5,2,2,0,0,0,0,0,0,0,14,9,2,0,1,0,0,0,0,0,0,0,0,0]},{"N":401,"S":404,"b":[0,5,5,35,19,3,1,333],"wb":[1,11,39,12,4,1,333],"td":[0,0,1,0,4,15,0,2,6,0,0],"th":[0,0,0,0,4,27,0,1,3,0,1],"vf":[0,1],"md":[67,6,1,42,19,2,39,35,6,1,2,0,0,0,0,0,0,1,22,18,0,0,1,0,0,0,0,0,0,1,1,1]},{"N":408,"S":414,"b":[0,0,9,35,18,0,0,346],"wb":[1,8,31,20,2,0,346],"td":[0,1,0,0,3,8,0,4,9,0,3],"th":[0,0,4,0,3,21,0,1,8,0,2],"vf":[0,0],"md":[62,16,1,37,9,5,18,28,4,0,5,0,0,0,0,0,0,0,12,19,1,0,5,0,0,0,0,0,0,0,0,0]}]},{"key":"cat-astro-ph.IM","kind":"cat","name":"Instrumentation and Methods for Astrophysics (astro-ph.IM)","cats":["astro-ph.IM"],"area":"Astrophysics (astro-ph)","m":[{"N":271,"S":295,"b":[0,0,2,14,18,0,2,235],"wb":[1,3,22,8,0,2,235],"td":[0,0,0,0,0,7,0,0,2,0,0],"th":[1,0,0,0,1,6,0,2,0,0,0],"vf":[0,0],"md":[34,9,0,20,5,1,13,13,3,1,0,0,0,0,1,0,0,0,9,8,3,0,0,0,0,0,0,0,0,0,1,0]},{"N":218,"S":235,"b":[0,5,1,21,15,1,4,171],"wb":[1,7,24,11,0,4,171],"td":[0,0,0,0,2,10,0,1,6,0,1],"th":[0,0,0,0,1,11,0,2,3,0,0],"vf":[0,4],"md":[43,7,1,27,9,1,15,21,7,1,0,1,0,0,1,0,0,0,11,13,3,0,0,0,0,0,0,0,0,0,2,0]},{"N":253,"S":267,"b":[0,7,2,35,12,3,2,192],"wb":[2,12,33,10,2,2,192],"td":[3,0,1,0,3,10,0,2,4,0,1],"th":[0,0,0,0,2,28,0,2,5,0,3],"vf":[0,5],"md":[59,5,0,24,30,4,36,41,7,3,3,1,0,1,0,0,0,3,8,13,2,1,0,0,0,0,0,0,0,0,5,0]},{"N":204,"S":211,"b":[0,9,8,32,9,1,4,141],"wb":[4,12,21,19,3,4,141],"td":[2,1,0,0,5,19,1,7,10,0,3],"th":[0,0,3,0,2,20,0,3,8,1,3],"vf":[0,7],"md":[59,9,1,33,17,0,21,40,6,2,0,0,0,0,0,0,0,0,6,25,2,0,0,0,0,0,0,0,0,0,0,0]}]},{"key":"cat-astro-ph.SR","kind":"cat","name":"Solar and Stellar Astrophysics (astro-ph.SR)","cats":["astro-ph.SR"],"area":"Astrophysics (astro-ph)","m":[{"N":264,"S":271,"b":[0,0,0,7,10,2,0,245],"wb":[0,3,10,4,2,0,245],"td":[0,0,0,0,0,4,0,1,0,0,0],"th":[0,0,0,0,0,3,0,0,3,0,0],"vf":[0,0],"md":[19,4,1,12,3,0,10,6,3,0,0,0,0,0,0,0,0,0,8,3,1,0,0,0,0,0,0,0,0,0,0,0]},{"N":302,"S":311,"b":[0,1,2,12,11,2,1,273],"wb":[0,1,14,11,2,1,273],"td":[0,0,0,0,1,3,0,1,1,0,0],"th":[0,0,1,0,1,10,0,2,1,0,1],"vf":[0,1],"md":[28,5,0,19,4,1,13,10,4,1,0,0,0,0,0,0,0,0,10,6,2,1,0,0,0,0,0,0,0,0,0,0]},{"N":298,"S":304,"b":[0,2,2,21,14,5,0,254],"wb":[1,2,23,12,6,0,254],"td":[0,1,0,0,2,8,0,1,5,0,1],"th":[0,0,1,1,1,13,0,1,1,0,1],"vf":[0,1],"md":[44,10,0,26,8,1,20,12,6,3,0,1,1,0,0,0,0,0,15,7,3,0,0,1,0,0,0,0,0,0,2,1]},{"N":320,"S":326,"b":[0,2,5,22,7,1,3,280],"wb":[2,5,17,11,2,3,280],"td":[0,0,0,0,2,10,0,2,4,0,0],"th":[0,0,1,0,4,11,0,0,2,0,1],"vf":[0,1],"md":[37,8,0,19,10,0,15,20,2,3,0,0,0,0,0,0,0,0,7,10,0,2,0,0,0,0,0,0,0,0,0,0]}]},{"key":"cat-cond-mat.dis-nn","kind":"cat","name":"Disordered Systems and Neural Networks (cond-mat.dis-nn)","cats":["cond-mat.dis-nn"],"area":"Condensed Matter (cond-mat)","m":[{"N":54,"S":56,"b":[0,2,1,0,0,0,0,51],"wb":[0,3,0,0,0,0,51],"td":[0,0,2,0,3,1,0,0,2,0,1],"th":[0,0,0,0,0,0,0,0,0,0,0],"vf":[0,1],"md":[3,0,0,1,2,0,3,2,1,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"N":58,"S":60,"b":[0,8,2,3,2,0,0,43],"wb":[2,1,6,3,3,0,43],"td":[0,0,3,0,3,3,0,0,5,0,0],"th":[1,0,2,0,0,5,0,0,0,0,1],"vf":[0,2],"md":[15,4,0,6,5,1,9,5,0,1,0,0,1,1,1,0,0,0,4,2,0,0,0,0,0,0,0,0,0,0,1,0]},{"N":65,"S":66,"b":[0,6,4,7,0,0,0,48],"wb":[1,4,4,4,4,0,48],"td":[0,0,4,0,2,3,0,0,3,0,0],"th":[0,0,4,0,3,7,0,2,2,0,2],"vf":[0,3],"md":[17,4,0,7,6,0,7,12,0,0,0,0,0,0,0,0,0,0,1,6,0,0,0,0,0,0,0,0,0,0,0,0]},{"N":64,"S":64,"b":[1,9,1,8,1,0,0,44],"wb":[2,6,2,7,3,0,44],"td":[2,0,4,0,2,7,0,1,10,0,1],"th":[2,1,3,0,2,4,0,2,2,0,0],"vf":[1,6],"md":[20,3,0,12,5,0,9,13,0,0,0,0,0,0,0,0,0,0,4,8,0,0,0,0,0,0,0,0,0,0,0,0]}]},{"key":"cat-cond-mat.mes-hall","kind":"cat","name":"Mesoscale and Nanoscale Physics (cond-mat.mes-hall)","cats":["cond-mat.mes-hall"],"area":"Condensed Matter (cond-mat)","m":[{"N":308,"S":359,"b":[1,2,4,5,2,0,0,294],"wb":[0,2,4,5,3,0,294],"td":[3,1,3,0,2,3,0,1,3,0,0],"th":[0,0,2,0,0,1,0,1,3,0,0],"vf":[1,2],"md":[14,2,0,7,5,2,4,6,3,0,2,0,0,0,0,0,0,2,2,3,1,0,0,0,0,0,0,0,0,1,2,1]},{"N":302,"S":360,"b":[0,2,2,10,4,0,0,284],"wb":[0,2,11,5,0,0,284],"td":[1,0,0,0,0,1,0,1,2,0,0],"th":[0,0,2,1,1,6,0,1,0,0,4],"vf":[0,2],"md":[18,1,0,12,5,0,13,8,1,0,0,0,0,0,0,0,0,0,8,3,1,0,0,0,0,0,0,0,0,0,0,0]},{"N":317,"S":368,"b":[0,7,9,23,6,1,0,271],"wb":[1,6,23,15,1,0,271],"td":[1,1,4,1,2,10,0,3,11,1,1],"th":[0,0,2,0,7,16,1,4,6,0,2],"vf":[0,4],"md":[46,3,0,27,16,1,24,32,2,0,1,0,0,0,0,0,0,1,9,18,0,0,0,0,0,0,0,0,0,0,1,0]},{"N":310,"S":360,"b":[0,6,16,22,4,0,1,261],"wb":[0,13,26,5,4,1,261],"td":[1,0,2,0,2,9,0,3,11,0,4],"th":[1,0,10,2,7,15,0,4,8,0,3],"vf":[0,4],"md":[48,8,0,22,18,2,29,28,1,1,2,0,0,0,0,0,0,0,11,11,0,0,0,0,0,0,0,0,0,0,0,0]}]},{"key":"cat-cond-mat.mtrl-sci","kind":"cat","name":"Materials Science (cond-mat.mtrl-sci)","cats":["cond-mat.mtrl-sci"],"area":"Condensed Matter (cond-mat)","m":[{"N":385,"S":576,"b":[0,2,2,12,14,1,1,353],"wb":[0,5,16,10,0,1,353],"td":[0,0,0,0,0,3,0,3,1,0,0],"th":[0,0,2,0,2,8,0,0,1,0,0],"vf":[0,2],"md":[31,9,0,20,2,0,9,11,3,1,0,0,0,0,0,0,0,0,7,9,3,1,0,0,0,0,0,0,0,0,0,0]},{"N":430,"S":677,"b":[1,2,4,25,15,0,0,383],"wb":[1,7,29,8,2,0,383],"td":[2,0,0,0,1,5,1,5,6,0,0],"th":[0,0,0,0,4,16,0,5,5,0,1],"vf":[1,1],"md":[47,14,0,19,14,2,26,17,3,1,1,1,0,0,1,0,0,0,14,5,0,0,0,0,0,0,0,0,0,0,2,0]},{"N":432,"S":639,"b":[0,9,6,23,16,0,0,378],"wb":[2,17,26,9,0,0,378],"td":[1,0,0,0,2,9,0,6,9,1,2],"th":[1,0,3,0,5,23,0,2,3,1,1],"vf":[0,7],"md":[54,12,1,29,13,0,21,31,3,1,0,1,0,0,0,0,0,0,11,18,0,0,0,0,0,0,0,0,0,0,1,0]},{"N":457,"S":647,"b":[0,12,8,57,27,2,0,351],"wb":[7,23,56,18,2,0,351],"td":[2,0,0,0,8,19,0,13,21,0,2],"th":[1,0,1,0,8,39,0,4,6,1,2],"vf":[0,12],"md":[106,18,0,62,26,2,43,59,7,6,1,0,1,1,0,0,0,0,20,41,1,0,0,0,0,0,0,0,0,0,1,0]}]},{"key":"cat-cond-mat.other","kind":"cat","name":"Other Condensed Matter (cond-mat.other)","cats":["cond-mat.other"],"area":"Condensed Matter (cond-mat)","m":[{"N":22,"S":26,"b":[0,0,0,1,0,0,0,21],"wb":[0,0,0,1,0,0,21],"td":[0,0,0,0,0,0,0,0,0,0,0],"th":[0,0,0,0,0,1,0,0,0,1,0],"vf":[0,0],"md":[1,0,0,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0]},{"N":24,"S":27,"b":[0,0,0,1,0,0,0,23],"wb":[0,0,0,1,0,0,23],"td":[0,0,0,0,0,1,0,0,0,0,0],"th":[0,0,0,0,0,0,0,0,0,0,1],"vf":[0,0],"md":[1,0,0,0,1,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"N":29,"S":37,"b":[0,0,1,3,0,0,0,25],"wb":[0,0,3,1,0,0,25],"td":[0,0,0,0,0,0,0,1,0,0,0],"th":[0,0,1,0,0,3,0,1,0,0,0],"vf":[0,0],"md":[4,1,0,1,2,0,3,2,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"N":25,"S":31,"b":[0,0,1,2,1,0,0,21],"wb":[0,1,2,1,0,0,21],"td":[0,0,0,0,1,1,0,0,0,0,0],"th":[0,0,0,0,0,2,0,0,0,0,0],"vf":[0,0],"md":[4,1,0,3,0,0,3,0,0,0,0,0,0,0,0,0,0,0,3,0,0,0,0,0,0,0,0,0,0,0,0,0]}]},{"key":"cat-cond-mat.quant-gas","kind":"cat","name":"Quantum Gases (cond-mat.quant-gas)","cats":["cond-mat.quant-gas"],"area":"Condensed Matter (cond-mat)","m":[{"N":70,"S":70,"b":[0,0,0,2,0,0,0,68],"wb":[0,0,2,0,0,0,68],"td":[0,0,0,0,0,0,0,0,0,0,0],"th":[0,0,0,0,0,1,0,0,1,0,0],"vf":[0,0],"md":[2,0,0,2,0,0,2,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"N":82,"S":87,"b":[0,1,0,2,2,0,0,77],"wb":[0,2,2,1,0,0,77],"td":[0,0,0,0,0,0,0,0,0,0,0],"th":[1,0,0,0,0,2,0,1,0,0,1],"vf":[0,1],"md":[5,1,0,3,1,0,2,3,0,0,0,0,0,0,0,0,0,0,1,2,0,0,0,0,0,0,0,0,0,0,0,0]},{"N":74,"S":75,"b":[0,5,0,0,1,0,0,68],"wb":[0,3,1,1,1,0,68],"td":[2,0,0,0,0,1,0,0,2,0,0],"th":[0,1,2,0,1,1,0,0,0,0,0],"vf":[0,4],"md":[6,0,0,3,3,0,2,6,1,0,0,0,0,0,0,0,0,0,0,3,0,0,0,0,0,0,0,0,0,0,0,0]},{"N":92,"S":92,"b":[0,4,2,8,2,0,0,76],"wb":[0,4,4,5,3,0,76],"td":[2,0,1,0,1,1,0,0,2,0,0],"th":[0,0,3,0,1,6,0,1,2,0,2],"vf":[0,3],"md":[16,1,0,10,5,0,12,7,1,0,0,0,0,0,0,0,0,0,7,3,0,0,0,0,0,0,0,0,0,0,0,0]}]},{"key":"cat-cond-mat.soft","kind":"cat","name":"Soft Condensed Matter (cond-mat.soft)","cats":["cond-mat.soft"],"area":"Condensed Matter (cond-mat)","m":[{"N":157,"S":191,"b":[0,1,0,13,3,0,0,140],"wb":[3,1,9,3,1,0,140],"td":[0,0,0,0,1,1,0,1,3,0,0],"th":[0,1,0,0,0,9,0,0,2,0,2],"vf":[0,1],"md":[17,1,0,8,8,2,8,11,4,0,2,0,0,0,0,0,0,0,3,3,1,0,1,0,0,0,0,0,0,0,0,0]},{"N":207,"S":228,"b":[0,0,2,10,7,0,0,188],"wb":[0,1,14,4,0,0,188],"td":[0,0,0,0,0,5,0,1,2,0,0],"th":[0,0,2,0,0,5,0,1,2,0,0],"vf":[0,0],"md":[19,3,0,11,5,1,12,6,1,2,0,0,0,1,0,0,0,0,8,3,0,0,0,0,0,0,0,0,0,0,1,0]},{"N":193,"S":222,"b":[0,2,5,10,6,0,0,170],"wb":[0,5,14,3,1,0,170],"td":[1,0,0,0,0,2,0,2,3,0,0],"th":[0,0,5,0,3,10,0,2,4,0,0],"vf":[0,1],"md":[23,5,0,14,4,0,11,10,1,0,0,0,0,0,0,0,0,0,8,6,0,0,0,0,0,0,0,0,0,0,0,0]},{"N":182,"S":212,"b":[0,4,3,21,3,0,1,150],"wb":[1,3,17,9,1,1,150],"td":[0,0,1,0,1,11,0,1,8,0,0],"th":[0,0,2,0,3,13,0,2,2,0,1],"vf":[0,2],"md":[31,3,0,22,6,0,11,20,2,0,0,2,0,0,0,0,0,0,5,15,1,0,0,1,0,0,0,0,0,0,2,1]}]},{"key":"cat-cond-mat.stat-mech","kind":"cat","name":"Statistical Mechanics (cond-mat.stat-mech)","cats":["cond-mat.stat-mech"],"area":"Condensed Matter (cond-mat)","m":[{"N":181,"S":185,"b":[0,4,5,12,3,0,0,157],"wb":[0,6,13,3,2,0,157],"td":[0,0,1,0,0,4,0,1,2,0,1],"th":[1,0,6,0,4,9,0,3,8,0,1],"vf":[0,4],"md":[24,5,0,12,7,0,17,9,2,0,0,0,0,0,0,0,0,0,10,2,0,0,0,0,0,0,0,0,0,0,0,0]},{"N":272,"S":278,"b":[1,8,14,19,4,0,0,226],"wb":[2,7,29,5,3,0,226],"td":[2,1,3,3,1,6,0,2,8,0,0],"th":[3,0,12,0,4,15,0,3,8,0,1],"vf":[1,5],"md":[46,6,0,33,7,1,30,14,2,0,1,0,0,0,0,0,0,0,23,8,1,0,1,0,0,0,0,0,0,0,0,0]},{"N":217,"S":223,"b":[2,8,10,36,3,0,0,158],"wb":[2,14,28,12,3,0,158],"td":[0,0,4,0,3,9,0,1,8,1,0],"th":[0,0,7,1,6,15,0,4,19,0,10],"vf":[1,5],"md":[59,3,0,39,17,1,45,28,1,0,0,0,0,1,0,0,0,0,28,11,0,0,0,0,0,0,0,0,0,0,1,0]},{"N":252,"S":259,"b":[1,13,19,38,4,0,2,175],"wb":[4,22,36,9,4,2,175],"td":[2,1,8,2,5,6,0,11,19,0,2],"th":[1,0,15,0,10,24,0,6,18,0,5],"vf":[0,8],"md":[75,12,0,35,28,4,49,39,3,0,4,0,0,1,0,0,0,0,21,13,0,0,1,0,0,0,0,0,0,0,1,0]}]},{"key":"cat-cond-mat.str-el","kind":"cat","name":"Strongly Correlated Electrons (cond-mat.str-el)","cats":["cond-mat.str-el"],"area":"Condensed Matter (cond-mat)","m":[{"N":241,"S":249,"b":[1,3,5,4,4,0,1,223],"wb":[0,2,6,5,4,1,223],"td":[1,0,2,1,1,1,0,1,4,0,2],"th":[1,0,4,1,2,3,0,0,3,0,3],"vf":[1,1],"md":[17,1,0,7,9,0,15,9,1,0,0,0,0,0,0,0,0,1,6,1,0,0,0,0,0,0,0,0,0,0,1,0]},{"N":274,"S":290,"b":[0,7,4,15,5,4,0,239],"wb":[1,7,10,12,5,0,239],"td":[0,1,2,0,1,6,0,1,3,0,0],"th":[0,0,3,0,2,11,0,2,3,0,5],"vf":[0,1],"md":[35,8,0,17,10,0,21,15,1,0,0,0,0,0,0,0,0,1,11,6,0,0,0,0,0,0,0,0,0,0,1,0]},{"N":303,"S":322,"b":[0,9,18,30,7,1,1,237],"wb":[0,10,21,24,10,1,237],"td":[1,1,3,0,7,10,0,3,12,1,1],"th":[1,0,10,0,7,27,0,4,10,0,4],"vf":[0,2],"md":[65,3,0,44,18,0,37,41,1,1,0,0,0,0,0,0,0,1,20,23,0,0,0,0,0,0,0,0,0,1,1,1]},{"N":293,"S":299,"b":[1,15,21,36,7,0,3,210],"wb":[4,22,30,19,5,3,210],"td":[2,1,4,1,8,13,0,8,16,1,8],"th":[0,1,15,2,10,28,0,6,8,0,2],"vf":[0,7],"md":[80,10,0,43,27,2,46,49,4,0,2,1,0,1,0,0,0,0,21,22,0,0,0,0,0,0,0,0,0,0,2,0]}]},{"key":"cat-cond-mat.supr-con","kind":"cat","name":"Superconductivity (cond-mat.supr-con)","cats":["cond-mat.supr-con"],"area":"Condensed Matter (cond-mat)","m":[{"N":100,"S":127,"b":[0,0,1,5,1,0,0,93],"wb":[0,2,2,3,0,0,93],"td":[0,0,0,0,0,1,0,0,2,0,0],"th":[0,0,0,0,1,1,0,1,1,0,0],"vf":[0,0],"md":[7,1,0,6,0,0,2,4,0,0,0,0,0,0,0,0,0,0,2,4,0,0,0,0,0,0,0,0,0,0,0,0]},{"N":117,"S":145,"b":[0,1,4,4,0,0,0,108],"wb":[0,0,3,6,0,0,108],"td":[0,0,0,0,1,0,0,0,2,0,0],"th":[0,0,1,0,3,3,0,0,4,0,1],"vf":[0,0],"md":[9,1,0,7,1,0,4,4,0,1,0,0,0,0,0,0,0,0,3,4,0,0,0,0,0,0,0,0,0,0,0,0]},{"N":106,"S":141,"b":[0,0,1,5,0,0,0,100],"wb":[0,1,1,3,1,0,100],"td":[0,0,0,0,0,1,0,0,3,0,0],"th":[0,0,1,0,1,2,0,0,1,0,0],"vf":[0,0],"md":[6,1,0,4,1,0,1,5,0,0,0,0,0,0,0,0,0,0,0,4,0,0,0,0,0,0,0,0,0,0,0,0]},{"N":103,"S":140,"b":[1,4,2,12,0,0,0,84],"wb":[2,1,9,7,0,0,84],"td":[1,0,1,0,2,5,0,3,5,1,1],"th":[1,0,3,0,2,5,0,6,4,1,0],"vf":[0,3],"md":[19,4,0,8,7,4,6,12,0,0,4,0,0,0,0,0,0,3,1,7,0,0,0,0,0,0,0,0,0,0,3,0]}]},{"key":"cat-nlin.AO","kind":"cat","name":"Adaptation and Self-Organizing Systems (nlin.AO)","cats":["nlin.AO"],"area":"Nonlinear Sciences (nlin)","m":[{"N":15,"S":15,"b":[0,0,0,0,3,0,0,12],"wb":[0,0,2,1,0,0,12],"td":[0,0,0,0,0,0,0,0,0,0,0],"th":[0,0,0,0,0,0,0,0,0,0,0],"vf":[0,0],"md":[3,2,0,1,0,0,1,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"N":17,"S":17,"b":[0,0,0,0,0,0,0,17],"wb":[0,0,0,0,0,0,17],"td":[0,0,0,0,0,0,0,0,0,0,0],"th":[0,0,0,0,0,0,0,0,0,0,0],"vf":[0,0],"md":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"N":14,"S":14,"b":[1,0,0,0,0,0,0,13],"wb":[1,0,0,0,0,0,13],"td":[0,1,1,0,1,1,0,0,1,0,0],"th":[0,0,0,0,0,0,0,0,0,0,0],"vf":[1,0],"md":[1,0,0,0,1,0,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0]},{"N":16,"S":17,"b":[0,1,0,3,2,0,0,10],"wb":[1,1,2,2,0,0,10],"td":[0,0,1,0,1,1,0,0,1,0,0],"th":[0,0,0,0,0,3,0,0,0,0,0],"vf":[0,1],"md":[6,2,0,3,1,0,2,3,0,0,0,1,0,0,0,0,0,0,1,2,0,0,0,0,0,0,0,0,0,0,1,0]}]},{"key":"cat-nlin.CD","kind":"cat","name":"Chaotic Dynamics (nlin.CD)","cats":["nlin.CD"],"area":"Nonlinear Sciences (nlin)","m":[{"N":31,"S":31,"b":[0,1,0,1,3,0,0,26],"wb":[0,0,5,0,0,0,26],"td":[0,0,0,0,0,0,0,0,0,0,0],"th":[0,0,1,0,0,2,0,0,0,0,1],"vf":[0,1],"md":[5,2,0,3,0,0,1,2,0,0,0,0,0,0,0,0,0,0,1,2,0,0,0,0,0,0,0,0,0,0,0,0]},{"N":37,"S":37,"b":[0,0,0,2,2,0,0,33],"wb":[0,0,3,1,0,0,33],"td":[0,0,0,0,0,2,0,0,0,0,0],"th":[0,0,0,0,0,0,0,0,0,0,0],"vf":[0,0],"md":[4,1,0,1,2,0,2,2,1,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0]},{"N":47,"S":48,"b":[0,1,2,4,1,0,0,39],"wb":[1,0,4,2,1,0,39],"td":[0,0,0,0,2,3,0,0,3,0,0],"th":[0,0,1,0,0,2,0,0,1,0,2],"vf":[0,1],"md":[8,0,0,3,5,0,7,4,2,0,0,0,0,0,0,0,0,0,3,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"N":31,"S":31,"b":[0,1,1,5,3,0,0,21],"wb":[0,2,5,3,0,0,21],"td":[0,0,0,0,2,4,0,0,3,0,0],"th":[0,0,0,0,0,2,0,1,2,0,0],"vf":[0,1],"md":[10,1,0,8,1,1,1,6,1,1,1,0,0,0,0,0,0,0,1,5,0,1,1,0,0,0,0,0,0,0,0,0]}]},{"key":"cat-nlin.CG","kind":"cat","name":"Cellular Automata and Lattice Gases (nlin.CG)","cats":["nlin.CG"],"area":"Nonlinear Sciences (nlin)","m":[{"N":2,"S":2,"b":[0,0,0,1,0,0,0,1],"wb":[0,0,1,0,0,0,1],"td":[0,0,0,0,0,0,0,0,0,0,0],"th":[0,0,0,0,0,1,0,0,0,0,0],"vf":[0,0],"md":[1,0,0,1,0,0,1,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"N":4,"S":4,"b":[0,1,0,0,0,0,0,3],"wb":[1,0,0,0,0,0,3],"td":[0,0,0,0,0,1,0,0,0,0,0],"th":[0,0,0,0,0,0,0,0,0,0,0],"vf":[0,1],"md":[1,0,0,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0]},{"N":5,"S":5,"b":[0,1,0,1,0,0,0,3],"wb":[0,0,1,1,0,0,3],"td":[0,0,0,0,0,1,0,0,0,0,0],"th":[0,0,0,0,0,1,0,1,0,0,0],"vf":[0,1],"md":[2,0,0,2,0,0,1,1,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0]},{"N":6,"S":6,"b":[0,2,0,1,1,0,0,2],"wb":[2,1,1,0,0,0,2],"td":[1,0,1,0,2,1,0,1,0,0,0],"th":[0,0,0,0,0,1,0,0,0,0,0],"vf":[0,1],"md":[4,0,0,4,0,0,0,4,0,0,0,0,0,0,0,0,0,0,0,4,0,0,0,0,0,0,0,0,0,0,0,0]}]},{"key":"cat-nlin.PS","kind":"cat","name":"Pattern Formation and Solitons (nlin.PS)","cats":["nlin.PS"],"area":"Nonlinear Sciences (nlin)","m":[{"N":18,"S":20,"b":[0,0,0,1,0,0,0,17],"wb":[0,0,1,0,0,0,17],"td":[0,0,0,0,0,0,0,0,1,0,0],"th":[0,0,0,0,0,1,0,0,0,0,0],"vf":[0,0],"md":[1,0,0,0,1,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"N":23,"S":25,"b":[0,0,0,0,2,0,0,21],"wb":[0,0,2,0,0,0,21],"td":[0,0,0,0,0,0,0,0,0,0,0],"th":[0,0,0,0,0,0,0,0,0,0,0],"vf":[0,0],"md":[2,0,0,2,0,0,2,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"N":25,"S":30,"b":[0,1,1,2,0,0,0,21],"wb":[0,0,2,1,1,0,21],"td":[0,1,0,0,0,0,0,0,2,0,0],"th":[0,0,0,0,1,1,0,0,1,0,0],"vf":[0,1],"md":[4,0,0,2,2,0,3,3,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0]},{"N":32,"S":33,"b":[0,1,2,1,0,0,0,28],"wb":[1,0,3,0,0,0,28],"td":[0,0,2,0,1,2,0,1,2,0,0],"th":[0,0,1,0,0,0,0,1,1,0,1],"vf":[0,1],"md":[4,0,0,3,1,0,2,3,0,0,0,0,0,0,0,0,0,0,1,2,0,0,0,0,0,0,0,0,0,0,0,0]}]},{"key":"cat-nlin.SI","kind":"cat","name":"Exactly Solvable and Integrable Systems (nlin.SI)","cats":["nlin.SI"],"area":"Nonlinear Sciences (nlin)","m":[{"N":27,"S":27,"b":[0,0,0,0,0,0,0,27],"wb":[0,0,0,0,0,0,27],"td":[0,0,0,0,0,0,0,0,0,0,0],"th":[0,0,0,0,0,0,0,0,0,0,0],"vf":[0,0],"md":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"N":30,"S":30,"b":[0,0,0,2,0,0,0,28],"wb":[0,0,1,1,0,0,28],"td":[0,0,0,0,0,1,0,1,0,0,0],"th":[0,0,0,0,0,0,0,0,1,0,1],"vf":[0,0],"md":[2,0,0,2,0,0,1,1,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0]},{"N":28,"S":28,"b":[0,0,2,0,0,0,0,26],"wb":[0,0,1,0,1,0,26],"td":[0,0,0,0,0,0,0,0,0,0,0],"th":[0,0,1,0,1,0,0,0,0,0,1],"vf":[0,0],"md":[2,0,0,2,0,0,2,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"N":29,"S":29,"b":[0,1,7,0,0,0,0,21],"wb":[0,3,1,0,4,0,21],"td":[1,0,0,0,0,0,0,0,2,0,1],"th":[0,0,6,0,1,3,0,0,0,0,3],"vf":[0,0],"md":[8,1,0,4,3,0,5,4,1,0,0,0,0,0,0,0,0,0,2,2,0,0,0,0,0,0,0,0,0,0,0,0]}]},{"key":"cat-physics.acc-ph","kind":"cat","name":"Accelerator Physics (physics.acc-ph)","cats":["physics.acc-ph"],"area":"Physics (physics)","m":[{"N":40,"S":43,"b":[0,1,0,2,3,0,0,34],"wb":[0,0,4,2,0,0,34],"td":[0,0,0,0,1,1,0,0,0,0,0],"th":[0,0,0,0,0,1,0,1,0,0,0],"vf":[0,1],"md":[6,2,0,3,1,1,1,2,0,1,1,0,0,0,0,0,0,0,0,2,0,1,0,0,0,0,0,0,0,0,0,0]},{"N":44,"S":57,"b":[0,0,0,3,2,0,0,39],"wb":[0,1,3,1,0,0,39],"td":[0,0,0,0,0,1,0,0,0,0,0],"th":[0,0,0,0,0,2,0,0,2,0,0],"vf":[0,0],"md":[5,1,0,4,0,0,3,1,0,0,0,0,0,0,0,0,0,0,3,1,0,0,0,0,0,0,0,0,0,0,0,0]},{"N":35,"S":37,"b":[0,0,0,4,2,0,0,29],"wb":[1,1,4,0,0,0,29],"td":[0,0,0,0,0,0,0,1,2,0,0],"th":[0,0,0,0,0,1,0,1,0,0,0],"vf":[0,0],"md":[6,2,0,4,0,0,3,1,0,0,0,0,0,0,0,0,0,0,3,1,0,0,0,0,0,0,0,0,0,0,0,0]},{"N":49,"S":53,"b":[0,1,1,4,3,0,0,40],"wb":[0,1,4,4,0,0,40],"td":[0,0,0,0,0,3,0,1,1,0,0],"th":[0,0,1,0,0,1,0,1,2,0,0],"vf":[0,1],"md":[9,2,0,6,1,0,6,2,0,0,0,0,0,0,0,0,0,0,5,1,0,0,0,0,0,0,0,0,0,0,0,0]}]},{"key":"cat-physics.ao-ph","kind":"cat","name":"Atmospheric and Oceanic Physics (physics.ao-ph)","cats":["physics.ao-ph"],"area":"Physics (physics)","m":[{"N":56,"S":78,"b":[0,2,0,11,4,0,1,38],"wb":[0,1,12,3,1,1,38],"td":[1,0,0,0,1,3,0,1,2,0,0],"th":[0,0,1,0,0,7,0,3,1,0,0],"vf":[0,1],"md":[17,6,0,8,3,1,7,6,2,0,0,0,0,0,1,0,0,1,4,3,0,0,0,0,0,0,0,0,0,1,2,1]},{"N":59,"S":83,"b":[0,2,1,3,4,0,0,49],"wb":[0,0,4,6,0,0,49],"td":[0,0,0,0,1,3,0,0,0,0,0],"th":[0,0,0,0,1,3,0,0,0,0,0],"vf":[0,2],"md":[10,2,0,6,2,0,5,5,2,0,0,0,0,0,0,0,0,0,3,3,0,0,0,0,0,0,0,0,0,0,0,0]},{"N":68,"S":87,"b":[0,2,1,7,6,0,0,52],"wb":[1,3,9,3,0,0,52],"td":[0,0,0,0,0,6,0,0,1,0,0],"th":[1,0,0,0,0,3,0,2,1,0,0],"vf":[0,2],"md":[16,4,0,8,4,1,4,8,1,2,0,0,0,1,0,0,0,0,2,5,0,1,0,0,0,0,0,0,0,0,1,0]},{"N":78,"S":104,"b":[0,4,5,12,4,0,0,53],"wb":[3,4,12,6,0,0,53],"td":[1,0,0,0,4,9,0,1,2,0,0],"th":[2,0,1,0,2,11,0,5,2,0,1],"vf":[0,4],"md":[25,2,0,16,7,1,13,16,4,1,1,1,0,1,0,0,0,1,7,9,0,0,0,0,0,0,0,0,0,0,1,0]}]},{"key":"cat-physics.app-ph","kind":"cat","name":"Applied Physics (physics.app-ph)","cats":["physics.app-ph"],"area":"Physics (physics)","m":[{"N":34,"S":66,"b":[0,0,0,0,1,0,0,33],"wb":[0,0,1,0,0,0,33],"td":[0,0,0,0,0,0,0,0,0,0,0],"th":[0,0,0,0,0,0,0,0,0,0,0],"vf":[0,0],"md":[1,0,0,0,1,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"N":50,"S":79,"b":[0,0,0,5,1,0,0,44],"wb":[1,0,3,2,0,0,44],"td":[0,0,0,0,0,0,0,0,0,0,0],"th":[0,0,0,0,0,4,0,1,2,0,1],"vf":[0,0],"md":[6,1,0,4,1,0,4,2,1,0,0,0,0,0,0,0,0,0,3,1,0,0,0,0,0,0,0,0,0,0,0,0]},{"N":32,"S":54,"b":[0,0,0,1,3,0,0,28],"wb":[1,0,3,0,0,0,28],"td":[0,0,0,0,0,0,0,0,0,0,1],"th":[0,0,0,0,0,0,0,0,0,0,0],"vf":[0,0],"md":[4,2,0,2,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0]},{"N":45,"S":78,"b":[0,0,0,3,0,0,0,42],"wb":[1,1,0,1,0,0,42],"td":[0,0,0,0,0,2,0,0,0,0,0],"th":[0,0,0,0,0,1,0,0,0,0,0],"vf":[0,0],"md":[3,0,0,2,1,0,3,1,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0]}]},{"key":"cat-physics.atm-clus","kind":"cat","name":"Atomic and Molecular Clusters (physics.atm-clus)","cats":["physics.atm-clus"],"area":"Physics (physics)","m":[{"N":0,"S":1,"b":[0,0,0,0,0,0,0,0],"wb":[0,0,0,0,0,0,0],"td":[0,0,0,0,0,0,0,0,0,0,0],"th":[0,0,0,0,0,0,0,0,0,0,0],"vf":[0,0],"md":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"N":5,"S":5,"b":[0,0,0,0,0,0,0,5],"wb":[0,0,0,0,0,0,5],"td":[0,0,0,0,0,0,0,0,0,0,0],"th":[0,0,0,0,0,0,0,0,0,0,0],"vf":[0,0],"md":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"N":6,"S":6,"b":[0,0,0,0,0,0,0,6],"wb":[0,0,0,0,0,0,6],"td":[0,0,0,0,0,0,0,0,0,0,0],"th":[0,0,0,0,0,0,0,0,0,0,0],"vf":[0,0],"md":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"N":0,"S":2,"b":[0,0,0,0,0,0,0,0],"wb":[0,0,0,0,0,0,0],"td":[0,0,0,0,0,0,0,0,0,0,0],"th":[0,0,0,0,0,0,0,0,0,0,0],"vf":[0,0],"md":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}]},{"key":"cat-physics.atom-ph","kind":"cat","name":"Atomic Physics (physics.atom-ph)","cats":["physics.atom-ph"],"area":"Physics (physics)","m":[{"N":58,"S":63,"b":[0,0,1,0,0,0,0,57],"wb":[0,0,0,0,1,0,57],"td":[0,0,0,0,0,0,0,0,0,0,0],"th":[1,0,0,0,0,1,0,0,0,0,0],"vf":[0,0],"md":[1,0,0,0,1,0,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"N":83,"S":86,"b":[0,1,0,4,0,0,0,78],"wb":[0,0,1,4,0,0,78],"td":[0,0,0,0,1,1,0,0,0,0,0],"th":[0,0,0,0,0,2,0,0,1,0,0],"vf":[0,1],"md":[5,1,0,4,0,0,3,1,0,0,0,0,0,0,0,0,0,0,3,1,0,0,0,0,0,0,0,0,0,0,0,0]},{"N":82,"S":87,"b":[0,2,2,3,0,0,1,74],"wb":[0,1,2,4,0,1,74],"td":[0,0,0,0,0,2,1,0,1,0,0],"th":[0,0,0,0,2,3,1,0,0,0,0],"vf":[0,2],"md":[7,2,0,2,3,0,4,4,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0]},{"N":70,"S":73,"b":[0,1,1,2,1,0,0,65],"wb":[0,1,2,2,0,0,65],"td":[0,0,0,0,0,1,0,1,0,0,0],"th":[0,0,0,0,1,2,0,0,0,0,1],"vf":[0,0],"md":[5,1,0,2,2,1,2,2,0,0,1,1,0,0,0,0,0,1,0,2,0,0,0,0,0,0,0,0,0,0,2,0]}]},{"key":"cat-physics.bio-ph","kind":"cat","name":"Biological Physics (physics.bio-ph)","cats":["physics.bio-ph"],"area":"Physics (physics)","m":[{"N":27,"S":33,"b":[0,0,0,0,2,0,0,25],"wb":[0,1,0,1,0,0,25],"td":[0,0,0,0,0,0,0,0,0,0,0],"th":[0,0,0,0,0,0,0,0,0,0,0],"vf":[0,0],"md":[2,0,0,2,0,0,1,1,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0]},{"N":29,"S":36,"b":[0,0,0,4,1,0,0,24],"wb":[0,0,4,1,0,0,24],"td":[0,0,0,0,0,0,0,2,3,0,0],"th":[0,0,0,0,0,2,0,0,0,0,0],"vf":[0,0],"md":[5,2,0,2,1,0,3,1,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"N":26,"S":34,"b":[0,1,1,0,1,0,0,23],"wb":[0,1,2,0,0,0,23],"td":[0,0,0,0,1,0,0,0,0,0,0],"th":[0,0,1,0,1,2,0,0,1,0,0],"vf":[0,1],"md":[3,0,0,2,1,0,2,2,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0]},{"N":49,"S":52,"b":[0,2,7,4,2,0,0,34],"wb":[1,2,10,2,0,0,34],"td":[0,0,2,0,1,4,0,1,2,0,0],"th":[0,0,3,0,4,7,0,2,3,0,2],"vf":[0,1],"md":[15,1,0,12,2,0,7,7,3,0,0,0,0,0,0,0,0,0,5,5,2,0,0,0,0,0,0,0,0,0,0,0]}]},{"key":"cat-physics.chem-ph","kind":"cat","name":"Chemical Physics (physics.chem-ph)","cats":["physics.chem-ph"],"area":"Physics (physics)","m":[{"N":123,"S":150,"b":[0,2,1,5,5,2,0,108],"wb":[0,0,8,4,3,0,108],"td":[0,0,0,0,0,2,0,1,1,0,0],"th":[1,0,0,0,0,3,0,1,0,0,0],"vf":[0,1],"md":[15,5,0,8,2,0,6,6,1,0,0,0,0,0,0,0,0,0,4,4,0,0,0,0,0,0,0,0,0,0,0,0]},{"N":159,"S":181,"b":[0,1,6,8,5,0,0,139],"wb":[1,4,12,2,1,0,139],"td":[1,0,1,0,1,3,0,0,1,0,1],"th":[1,1,0,0,5,7,0,4,2,1,2],"vf":[0,0],"md":[20,8,0,6,6,0,7,8,1,2,0,1,0,0,0,0,0,1,1,3,0,1,0,0,0,0,0,0,0,1,2,1]},{"N":165,"S":187,"b":[1,7,4,17,3,1,0,132],"wb":[4,6,12,10,1,0,132],"td":[1,2,1,0,7,10,0,4,6,0,2],"th":[0,0,0,0,1,11,0,2,2,0,0],"vf":[0,7],"md":[33,8,0,15,10,2,14,19,2,0,0,0,0,2,0,0,0,0,5,9,1,0,0,0,0,0,0,0,0,0,2,0]},{"N":184,"S":205,"b":[1,4,10,26,7,0,1,135],"wb":[2,16,14,13,3,1,135],"td":[0,0,1,1,3,10,0,4,12,0,1],"th":[0,0,5,0,6,27,0,4,4,0,0],"vf":[1,4],"md":[48,7,0,25,16,0,26,29,3,0,0,0,0,0,0,0,0,0,10,13,2,0,0,0,0,0,0,0,0,0,0,0]}]},{"key":"cat-physics.class-ph","kind":"cat","name":"Classical Physics (physics.class-ph)","cats":["physics.class-ph"],"area":"Physics (physics)","m":[{"N":15,"S":17,"b":[0,0,0,1,0,0,0,14],"wb":[0,1,0,0,0,0,14],"td":[0,0,0,0,0,0,0,0,0,0,0],"th":[0,0,0,0,0,0,0,0,1,0,0],"vf":[0,0],"md":[1,0,0,1,0,0,1,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"N":24,"S":30,"b":[0,2,1,1,3,0,0,17],"wb":[0,1,3,2,1,0,17],"td":[1,0,0,1,1,0,0,2,2,0,0],"th":[0,0,1,0,0,1,0,0,0,0,1],"vf":[0,1],"md":[7,1,0,4,2,0,3,2,3,0,0,0,0,0,0,0,0,0,2,1,1,0,0,0,0,0,0,0,0,0,0,0]},{"N":20,"S":22,"b":[0,0,0,2,6,0,0,12],"wb":[0,1,2,5,0,0,12],"td":[0,0,0,0,0,1,0,0,0,0,0],"th":[0,0,0,0,0,0,0,1,1,0,0],"vf":[0,0],"md":[8,6,0,1,1,0,0,2,1,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0]},{"N":23,"S":24,"b":[1,1,0,5,3,0,1,12],"wb":[0,5,3,2,0,1,12],"td":[0,0,2,0,0,0,0,1,2,0,0],"th":[0,0,0,0,0,2,0,0,3,0,0],"vf":[1,1],"md":[10,4,0,3,3,0,3,5,1,0,0,0,0,0,0,0,0,0,0,2,1,0,0,0,0,0,0,0,0,0,0,0]}]},{"key":"cat-physics.comp-ph","kind":"cat","name":"Computational Physics (physics.comp-ph)","cats":["physics.comp-ph"],"area":"Physics (physics)","m":[{"N":55,"S":58,"b":[0,2,1,1,2,0,0,49],"wb":[0,0,5,0,1,0,49],"td":[0,0,1,0,0,1,0,0,0,0,0],"th":[0,0,1,0,0,2,0,0,0,0,0],"vf":[0,2],"md":[6,1,0,5,0,0,2,2,0,1,0,0,0,0,0,0,0,0,2,2,0,1,0,0,0,0,0,0,0,0,0,0]},{"N":86,"S":90,"b":[0,1,2,11,6,0,0,66],"wb":[0,4,12,4,0,0,66],"td":[0,0,0,0,0,5,0,1,3,0,1],"th":[0,0,2,0,1,7,0,3,4,0,0],"vf":[0,1],"md":[20,1,0,11,8,0,13,12,3,1,0,0,0,0,0,0,0,0,7,4,0,0,0,0,0,0,0,0,0,0,0,0]},{"N":115,"S":127,"b":[0,5,1,21,11,2,0,75],"wb":[1,7,24,6,2,0,75],"td":[1,1,0,0,3,5,1,0,7,0,0],"th":[0,0,1,0,0,17,0,1,3,0,2],"vf":[0,4],"md":[40,6,0,21,13,0,20,23,3,0,0,1,0,0,0,0,0,0,8,12,1,0,0,0,0,0,0,0,0,0,1,0]},{"N":95,"S":103,"b":[0,1,4,18,7,0,0,65],"wb":[1,5,21,1,2,0,65],"td":[0,0,0,0,1,5,0,2,3,0,0],"th":[0,0,3,0,3,12,0,2,4,0,1],"vf":[0,1],"md":[30,4,1,21,5,0,13,18,0,0,0,0,0,0,0,0,0,0,8,13,0,0,0,0,0,0,0,0,0,0,0,0]}]},{"key":"cat-physics.data-an","kind":"cat","name":"Data Analysis, Statistics and Probability (physics.data-an)","cats":["physics.data-an"],"area":"Physics (physics)","m":[{"N":10,"S":10,"b":[0,0,0,1,0,0,0,9],"wb":[0,0,1,0,0,0,9],"td":[0,0,0,0,0,0,0,0,0,0,0],"th":[0,0,0,0,0,1,0,0,0,0,0],"vf":[0,0],"md":[1,0,0,1,0,0,1,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"N":18,"S":18,"b":[0,0,2,1,1,0,0,14],"wb":[0,1,2,0,1,0,14],"td":[0,0,0,0,0,0,0,0,0,0,0],"th":[0,0,2,0,1,3,0,1,1,0,0],"vf":[0,0],"md":[4,1,0,2,1,0,2,2,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0]},{"N":7,"S":7,"b":[0,1,0,0,0,0,0,6],"wb":[0,0,1,0,0,0,6],"td":[0,0,0,0,0,0,0,0,0,0,0],"th":[1,0,0,0,0,1,0,0,0,0,0],"vf":[0,0],"md":[1,0,0,0,1,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"N":16,"S":16,"b":[0,0,0,1,2,0,0,13],"wb":[0,1,2,0,0,0,13],"td":[0,0,0,0,0,0,0,0,0,0,0],"th":[0,0,0,0,0,1,0,0,1,0,0],"vf":[0,0],"md":[3,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}]},{"key":"cat-physics.ed-ph","kind":"cat","name":"Physics Education (physics.ed-ph)","cats":["physics.ed-ph"],"area":"Physics (physics)","m":[{"N":15,"S":20,"b":[0,0,0,0,1,0,0,14],"wb":[0,0,1,0,0,0,14],"td":[0,0,0,0,0,0,0,0,0,0,0],"th":[0,0,0,0,0,0,0,0,0,0,0],"vf":[0,0],"md":[1,0,0,0,1,0,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"N":28,"S":40,"b":[0,0,0,1,1,0,0,26],"wb":[0,0,2,0,0,0,26],"td":[0,0,0,0,0,0,0,0,0,0,0],"th":[0,0,0,0,0,0,0,1,1,0,0],"vf":[0,0],"md":[2,1,0,1,0,0,1,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"N":16,"S":20,"b":[0,0,1,1,1,0,0,13],"wb":[0,1,1,1,0,0,13],"td":[0,0,0,0,1,0,0,0,0,0,0],"th":[0,0,0,0,0,1,0,0,0,0,0],"vf":[0,0],"md":[3,0,0,2,1,0,2,2,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0]},{"N":13,"S":22,"b":[0,0,3,1,0,0,0,9],"wb":[1,0,2,1,0,0,9],"td":[1,0,0,0,0,2,0,1,1,0,0],"th":[0,0,0,0,2,0,0,1,1,0,0],"vf":[0,0],"md":[4,0,0,3,1,0,3,2,0,0,0,0,0,0,0,0,0,0,2,1,0,0,0,0,0,0,0,0,0,0,0,0]}]},{"key":"cat-physics.flu-dyn","kind":"cat","name":"Fluid Dynamics (physics.flu-dyn)","cats":["physics.flu-dyn"],"area":"Physics (physics)","m":[{"N":197,"S":222,"b":[0,1,3,11,17,0,0,165],"wb":[1,1,23,7,0,0,165],"td":[0,0,1,0,0,3,0,0,4,0,2],"th":[0,0,0,0,3,5,0,2,2,0,0],"vf":[0,1],"md":[32,7,0,20,5,0,12,15,3,0,0,0,0,0,0,0,0,0,10,10,0,0,0,0,0,0,0,0,0,0,0,0]},{"N":254,"S":276,"b":[0,8,4,20,15,0,1,206],"wb":[2,10,25,9,1,1,206],"td":[0,0,0,0,5,12,0,1,8,0,0],"th":[2,0,6,0,4,13,0,7,3,1,1],"vf":[0,6],"md":[47,7,0,30,10,0,21,27,2,0,0,0,0,0,0,0,0,0,11,17,2,0,0,0,0,0,0,0,0,0,0,0]},{"N":231,"S":246,"b":[0,6,4,16,14,1,0,190],"wb":[1,4,26,7,3,0,190],"td":[0,0,0,1,3,9,0,1,3,0,0],"th":[0,0,2,0,2,11,0,0,2,0,2],"vf":[0,5],"md":[41,5,0,25,11,1,22,21,2,2,1,0,0,0,0,0,0,1,11,11,0,2,0,0,0,0,0,0,0,1,1,1]},{"N":307,"S":320,"b":[0,11,19,50,23,0,2,202],"wb":[2,25,54,19,3,2,202],"td":[1,0,2,0,1,15,0,7,16,0,1],"th":[1,0,7,0,19,43,0,10,14,0,1],"vf":[0,10],"md":[103,11,0,69,23,0,48,61,4,1,0,0,0,0,0,0,0,3,27,40,1,0,0,0,0,0,0,0,0,1,3,1]}]},{"key":"cat-physics.gen-ph","kind":"cat","name":"General Physics (physics.gen-ph)","cats":["physics.gen-ph"],"area":"Physics (physics)","m":[{"N":31,"S":35,"b":[1,1,0,0,1,0,0,28],"wb":[0,0,3,0,0,0,28],"td":[0,0,0,1,0,1,0,1,1,0,2],"th":[0,0,0,0,0,0,0,0,0,0,0],"vf":[0,1],"md":[3,1,0,1,1,0,1,1,0,0,0,1,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,1,0]},{"N":79,"S":86,"b":[1,1,0,2,1,0,0,74],"wb":[0,1,4,0,0,0,74],"td":[0,0,0,1,1,1,0,0,2,0,1],"th":[0,0,0,0,0,0,0,2,2,0,0],"vf":[0,0],"md":[5,1,0,1,3,0,3,3,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"N":48,"S":49,"b":[0,1,0,4,2,0,0,41],"wb":[1,1,3,2,0,0,41],"td":[0,0,0,0,0,1,0,0,2,0,0],"th":[0,0,0,1,0,3,0,0,0,0,1],"vf":[0,0],"md":[7,4,0,2,1,0,3,1,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"N":49,"S":51,"b":[0,1,2,3,1,0,1,41],"wb":[0,2,3,0,2,1,41],"td":[0,0,2,0,0,0,0,0,2,0,0],"th":[0,0,1,0,0,3,0,2,4,0,0],"vf":[0,0],"md":[7,2,1,2,3,1,4,4,2,0,1,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0]}]},{"key":"cat-physics.geo-ph","kind":"cat","name":"Geophysics (physics.geo-ph)","cats":["physics.geo-ph"],"area":"Physics (physics)","m":[{"N":26,"S":37,"b":[0,0,0,1,3,0,1,21],"wb":[0,2,2,0,0,1,21],"td":[0,0,0,0,0,0,0,0,0,0,0],"th":[0,0,0,0,0,1,0,0,0,0,0],"vf":[0,0],"md":[4,1,0,2,1,0,2,2,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0]},{"N":47,"S":64,"b":[1,1,2,6,2,0,1,34],"wb":[0,4,4,2,2,1,34],"td":[0,0,1,0,2,1,0,0,2,0,1],"th":[1,0,1,0,2,6,0,1,2,0,0],"vf":[0,1],"md":[12,3,0,8,1,0,5,4,1,0,0,0,0,0,0,0,0,0,5,3,0,0,0,0,0,0,0,0,0,0,0,0]},{"N":40,"S":48,"b":[0,1,0,1,3,0,0,35],"wb":[0,1,3,1,0,0,35],"td":[0,0,0,0,0,1,0,0,0,0,0],"th":[0,0,0,0,0,1,0,0,0,0,0],"vf":[0,1],"md":[5,1,0,4,0,0,0,4,0,0,0,0,0,0,0,0,0,0,0,4,0,0,0,0,0,0,0,0,0,0,0,0]},{"N":51,"S":67,"b":[0,0,1,9,2,0,0,39],"wb":[0,1,9,1,1,0,39],"td":[0,0,0,0,0,4,0,1,1,0,1],"th":[0,0,1,0,1,6,0,0,1,0,0],"vf":[0,0],"md":[12,1,0,10,1,1,6,5,0,0,1,0,0,0,0,0,0,0,5,4,0,0,1,0,0,0,0,0,0,0,0,0]}]},{"key":"cat-physics.hist-ph","kind":"cat","name":"History and Philosophy of Physics (physics.hist-ph)","cats":["physics.hist-ph"],"area":"Physics (physics)","m":[{"N":10,"S":19,"b":[0,0,0,0,0,0,0,10],"wb":[0,0,0,0,0,0,10],"td":[0,0,0,0,0,0,0,0,0,0,0],"th":[0,0,0,0,0,0,0,0,0,0,0],"vf":[0,0],"md":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"N":14,"S":23,"b":[0,0,0,1,0,0,0,13],"wb":[0,0,1,0,0,0,13],"td":[0,0,0,0,0,0,0,1,0,0,1],"th":[0,0,0,0,0,0,0,0,0,0,0],"vf":[0,0],"md":[1,0,0,0,1,0,1,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"N":10,"S":15,"b":[0,0,0,0,0,0,0,10],"wb":[0,0,0,0,0,0,10],"td":[0,0,0,0,0,0,0,0,0,0,0],"th":[0,0,0,0,0,0,0,0,0,0,0],"vf":[0,0],"md":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"N":10,"S":13,"b":[0,1,0,0,0,0,0,9],"wb":[0,0,0,1,0,0,9],"td":[0,0,1,0,0,0,0,0,1,0,0],"th":[0,0,0,0,0,0,0,0,0,0,0],"vf":[0,0],"md":[1,0,0,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0]}]},{"key":"cat-physics.ins-det","kind":"cat","name":"Instrumentation and Detectors (physics.ins-det)","cats":["physics.ins-det"],"area":"Physics (physics)","m":[{"N":77,"S":89,"b":[0,1,0,4,0,0,0,72],"wb":[0,0,1,4,0,0,72],"td":[0,0,0,0,1,2,0,1,4,0,0],"th":[0,0,0,0,0,1,0,0,0,0,0],"vf":[0,0],"md":[5,3,0,1,1,0,2,1,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"N":99,"S":108,"b":[0,1,1,7,3,1,0,86],"wb":[0,2,8,2,1,0,86],"td":[0,0,0,0,0,3,0,0,0,0,0],"th":[0,0,0,0,1,6,0,1,0,0,1],"vf":[0,1],"md":[13,3,0,8,2,1,4,5,2,0,1,0,0,0,0,0,0,0,2,3,2,0,1,0,0,0,0,0,0,0,0,0]},{"N":93,"S":100,"b":[0,1,2,4,8,0,0,78],"wb":[0,1,10,4,0,0,78],"td":[0,0,0,0,0,1,1,0,2,0,0],"th":[0,0,0,0,3,4,0,1,1,0,0],"vf":[0,1],"md":[15,5,0,6,4,0,9,5,1,0,0,0,0,0,0,0,0,0,5,1,0,0,0,0,0,0,0,0,0,0,0,0]},{"N":138,"S":152,"b":[0,0,1,15,7,0,0,115],"wb":[1,6,13,3,0,0,115],"td":[0,0,0,0,0,3,0,1,4,0,0],"th":[0,0,1,0,0,10,0,2,3,0,0],"vf":[0,0],"md":[23,2,0,14,7,3,14,11,2,0,2,0,0,1,0,0,0,0,7,7,0,0,0,0,0,0,0,0,0,0,1,0]}]},{"key":"cat-physics.med-ph","kind":"cat","name":"Medical Physics (physics.med-ph)","cats":["physics.med-ph"],"area":"Physics (physics)","m":[{"N":30,"S":48,"b":[0,0,0,0,1,1,0,28],"wb":[0,0,1,0,1,0,28],"td":[0,0,0,0,0,0,0,0,0,0,0],"th":[0,0,0,0,0,0,0,0,0,0,0],"vf":[0,0],"md":[2,0,0,2,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0]},{"N":34,"S":62,"b":[0,0,0,4,2,0,0,28],"wb":[0,1,4,1,0,0,28],"td":[0,0,0,0,0,1,0,0,1,0,0],"th":[0,0,0,0,0,2,0,0,1,0,0],"vf":[0,0],"md":[6,1,0,4,1,0,2,3,0,0,0,0,0,0,0,0,0,1,1,2,0,0,0,0,0,0,0,0,0,1,1,1]},{"N":29,"S":59,"b":[0,2,0,1,2,0,0,24],"wb":[0,1,3,0,1,0,24],"td":[1,0,0,0,0,2,0,0,1,0,0],"th":[0,0,0,0,0,0,0,1,0,0,0],"vf":[0,1],"md":[5,1,0,3,1,1,2,2,1,0,1,0,0,1,0,0,0,0,2,1,0,0,0,0,0,0,0,0,0,0,1,0]},{"N":54,"S":93,"b":[0,2,3,5,4,0,0,40],"wb":[0,6,4,3,1,0,40],"td":[0,0,0,0,0,2,0,0,2,0,0],"th":[1,0,1,0,3,6,0,3,0,0,0],"vf":[0,2],"md":[14,0,0,12,2,0,5,8,1,1,0,0,0,0,0,0,0,1,4,7,0,1,0,0,0,0,0,0,0,0,1,0]}]},{"key":"cat-physics.optics","kind":"cat","name":"Optics (physics.optics)","cats":["physics.optics"],"area":"Physics (physics)","m":[{"N":234,"S":346,"b":[0,2,0,7,6,1,1,217],"wb":[0,3,10,2,1,1,217],"td":[0,0,0,0,1,3,0,0,0,0,0],"th":[0,0,0,0,0,4,0,0,3,0,0],"vf":[0,2],"md":[16,2,0,12,2,0,6,9,0,1,0,0,0,0,0,0,0,0,4,7,0,1,0,0,0,0,0,0,0,0,0,0]},{"N":253,"S":366,"b":[0,2,2,12,4,0,0,233],"wb":[0,1,12,5,2,0,233],"td":[1,0,0,0,1,5,0,1,0,0,0],"th":[0,0,2,0,0,9,0,2,5,0,0],"vf":[0,2],"md":[20,3,0,11,6,0,14,7,2,0,0,0,0,0,0,0,0,0,8,3,0,0,0,0,0,0,0,0,0,0,0,0]},{"N":248,"S":363,"b":[0,1,3,7,4,0,0,233],"wb":[1,1,7,6,0,0,233],"td":[0,0,0,0,1,2,0,2,1,0,0],"th":[0,0,1,1,3,5,0,0,1,0,0],"vf":[0,1],"md":[15,2,0,9,4,0,6,10,1,0,0,0,0,0,0,0,0,0,3,6,0,0,0,0,0,0,0,0,0,0,0,0]},{"N":317,"S":439,"b":[0,9,6,22,9,1,0,270],"wb":[3,5,27,9,3,0,270],"td":[0,0,3,0,7,13,0,3,10,0,0],"th":[0,0,5,0,1,15,0,3,4,2,0],"vf":[0,7],"md":[47,7,0,30,10,0,17,30,3,0,0,0,0,0,0,0,0,0,8,20,2,0,0,0,0,0,0,0,0,0,0,0]}]},{"key":"cat-physics.plasm-ph","kind":"cat","name":"Plasma Physics (physics.plasm-ph)","cats":["physics.plasm-ph"],"area":"Physics (physics)","m":[{"N":111,"S":128,"b":[0,0,0,2,5,0,1,103],"wb":[0,2,3,2,0,1,103],"td":[0,0,0,0,0,1,0,0,0,0,0],"th":[0,0,0,0,0,1,0,0,0,0,0],"vf":[0,0],"md":[7,2,0,4,1,0,4,1,1,1,0,0,0,0,0,0,0,0,3,0,1,0,0,0,0,0,0,0,0,0,0,0]},{"N":134,"S":143,"b":[1,2,1,8,5,0,0,117],"wb":[0,2,10,4,1,0,117],"td":[0,1,0,0,2,1,0,1,1,0,0],"th":[0,1,0,0,1,5,0,1,0,0,0],"vf":[1,0],"md":[17,3,0,11,3,0,8,9,0,0,0,1,0,0,0,0,0,0,5,6,0,0,0,0,0,0,0,0,0,0,1,0]},{"N":130,"S":143,"b":[1,5,4,10,5,1,0,104],"wb":[1,6,5,11,3,0,104],"td":[2,2,1,0,4,8,0,1,3,0,0],"th":[0,0,2,0,3,7,0,3,1,0,2],"vf":[1,5],"md":[26,2,0,17,7,1,7,20,3,0,1,0,0,0,0,0,0,0,1,14,2,0,0,0,0,0,0,0,0,0,0,0]},{"N":121,"S":137,"b":[0,6,7,13,1,1,0,93],"wb":[3,8,9,6,2,0,93],"td":[0,0,0,0,4,5,0,2,4,0,0],"th":[1,0,5,0,3,15,0,3,4,1,1],"vf":[0,5],"md":[28,2,0,20,6,0,13,17,3,0,0,0,0,0,0,0,0,0,7,11,2,0,0,0,0,0,0,0,0,0,0,0]}]},{"key":"cat-physics.pop-ph","kind":"cat","name":"Popular Physics (physics.pop-ph)","cats":["physics.pop-ph"],"area":"Physics (physics)","m":[{"N":5,"S":7,"b":[0,0,0,1,0,0,0,4],"wb":[0,0,0,1,0,0,4],"td":[0,0,0,0,0,0,0,0,0,0,0],"th":[0,0,0,0,0,1,0,0,0,0,0],"vf":[0,0],"md":[1,0,0,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0]},{"N":4,"S":5,"b":[0,0,0,0,1,0,0,3],"wb":[0,0,0,1,0,0,3],"td":[0,0,0,0,0,0,0,0,0,0,0],"th":[0,0,0,0,0,0,0,0,0,0,0],"vf":[0,0],"md":[1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"N":3,"S":6,"b":[0,0,0,2,0,0,0,1],"wb":[0,1,1,0,0,0,1],"td":[0,0,0,0,0,0,0,0,0,0,0],"th":[0,0,0,0,0,2,0,0,0,0,0],"vf":[0,0],"md":[2,0,0,2,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0]},{"N":5,"S":6,"b":[0,0,0,0,1,0,0,4],"wb":[0,0,1,0,0,0,4],"td":[0,0,0,0,0,0,0,0,0,0,0],"th":[0,0,0,0,0,0,0,0,0,0,0],"vf":[0,0],"md":[1,0,0,0,1,0,1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}]},{"key":"cat-physics.soc-ph","kind":"cat","name":"Physics and Society (physics.soc-ph)","cats":["physics.soc-ph"],"area":"Physics (physics)","m":[{"N":89,"S":103,"b":[0,1,3,15,6,0,0,64],"wb":[2,6,14,2,1,0,64],"td":[0,0,0,0,0,2,0,3,3,0,0],"th":[0,0,2,0,2,10,0,2,4,0,0],"vf":[0,0],"md":[25,8,0,12,5,0,8,13,1,1,0,0,0,0,0,0,0,0,3,9,0,0,0,0,0,0,0,0,0,0,0,0]},{"N":117,"S":127,"b":[0,5,3,9,4,1,0,95],"wb":[0,4,12,5,1,0,95],"td":[0,0,0,0,4,6,0,4,1,0,1],"th":[0,0,1,0,1,7,0,0,4,0,0],"vf":[0,5],"md":[22,4,0,13,5,0,8,13,1,0,0,0,0,0,0,0,0,1,3,9,1,0,0,0,0,0,0,0,0,0,1,0]},{"N":108,"S":127,"b":[0,5,1,9,5,0,1,87],"wb":[2,3,11,4,0,1,87],"td":[0,0,0,0,4,7,0,2,3,0,0],"th":[0,0,1,0,1,7,0,2,2,0,0],"vf":[0,5],"md":[20,2,0,10,8,1,9,13,2,2,1,0,0,0,0,0,0,1,2,6,1,1,0,0,0,0,0,0,0,0,1,0]},{"N":96,"S":114,"b":[0,2,9,14,6,0,0,65],"wb":[0,3,20,5,3,0,65],"td":[0,0,1,0,2,9,0,1,5,0,0],"th":[1,0,5,0,4,8,0,3,2,0,0],"vf":[0,0],"md":[31,7,0,13,11,4,14,17,1,0,1,0,1,2,0,0,0,0,3,8,0,0,0,0,1,1,0,0,0,0,3,2]}]},{"key":"cat-physics.space-ph","kind":"cat","name":"Space Physics (physics.space-ph)","cats":["physics.space-ph"],"area":"Physics (physics)","m":[{"N":10,"S":14,"b":[0,0,0,0,0,0,0,10],"wb":[0,0,0,0,0,0,10],"td":[0,0,0,0,0,0,0,0,0,0,0],"th":[0,0,0,0,0,0,0,0,0,0,0],"vf":[0,0],"md":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"N":15,"S":17,"b":[0,1,0,0,0,0,0,14],"wb":[0,0,1,0,0,0,14],"td":[0,0,0,0,0,1,0,0,0,0,0],"th":[0,0,0,0,0,0,0,0,0,0,0],"vf":[0,1],"md":[1,0,0,0,1,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"N":14,"S":17,"b":[0,0,0,0,0,0,0,14],"wb":[0,0,0,0,0,0,14],"td":[0,0,0,0,0,0,0,0,0,0,0],"th":[0,0,0,0,0,0,0,0,0,0,0],"vf":[0,0],"md":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"N":19,"S":22,"b":[0,0,0,4,1,0,0,14],"wb":[0,0,4,1,0,0,14],"td":[0,0,0,0,0,0,0,0,0,0,0],"th":[0,0,0,0,0,4,0,0,1,0,0],"vf":[0,0],"md":[5,1,0,4,0,0,1,3,0,0,0,0,0,0,0,0,0,0,1,3,0,0,0,0,0,0,0,0,0,0,0,0]}]}]}</script>
+<script>
+(function(){
+  // The draft declared-use page's script (build_public_page.py --draft). Each month of each dataset carries N (papers
+  // examined), S (submissions), b (papers by band), wb (papers by writing band), td and th (papers whose statement
+  // names each research task, the model doing it or helping), vf (AI-led and Major papers saying the authors verified).
+  // wcls gives the stylesheet class of each writing band.
+  var D = JSON.parse(document.getElementById('page-data').textContent);
+  var M = D.months, n = M.length, B = D.bands, WB = D.wbands, RT = D.rtasks;
+  var RTNAME = {idea:'Ideas and strategies', result:'A result, kind unstated', derivation:'Proofs, derivations and calculations',
+    example:'Examples and constructions', computation:'Computation', code:'Code', experiment:'Experiment or observation',
+    literature:'Literature search', checking:'Checking the authors’ work', formalisation:'Formal proof (Lean and the like)',
+    exploration:'Unspecific help, discussion'};
+  var byKey = {}; D.datasets.forEach(function(d){ byKey[d.key] = d; });
+  // The corpus choice: each dataset carries its arXiv months (m), Hexagon's works alone (mh) and arXiv with Hexagon
+  // (mb), in the same shape. The page opens on arXiv only.
+  var corpus = 'arxiv';
+  function series(d){ return corpus === 'both' && d.mb ? d.mb : corpus === 'hex' && d.mh ? d.mh : d.m; }
+  if (document.body) document.body.setAttribute('data-corpus', corpus);
+  // The site's menu and the control bar both stay in view: the bar sticks under the menu, and a section reached by a
+  // link within the page lands below both. Their heights change with the width, so they are measured.
+  function stuck(){
+    var nv = document.querySelector('.sitenav'), cb = document.querySelector('.ctlbar'), st = document.documentElement.style;
+    var h1 = nv ? nv.offsetHeight : 0, h2 = cb ? cb.offsetHeight : 0;
+    st.setProperty('--navh', h1 + 'px'); st.setProperty('--stuckh', (h1 + h2) + 'px');
+  }
+  stuck(); window.addEventListener('resize', stuck); window.addEventListener('load', stuck);   // after the web fonts
+  function sum(a, i, j){ var s = 0; for (var k = i; k < j; k++) s += a[k]; return s; }
+  function useN(r){ return sum(r.b, 0, 6); }          // statements of use
+  function resN(r){ return sum(r.b, 0, 4); }          // naming a use in the research
+  function pct(k, N){ return N ? 100 * k / N : 0; }
+  function f1(v){ return v.toFixed(1); }
+  function fmt(k){ return k.toLocaleString('en-US'); }
+  function setF(name, val){
+    var els = document.querySelectorAll('[data-f="' + name + '"]');
+    for (var i = 0; i < els.length; i++) els[i].textContent = val;
+  }
+  function wilson(k, N){                               // 95% Wilson interval, as fractions
+    if (!N) return [0, 0];
+    var z = 1.959964, p = k / N, d = 1 + z * z / N, c = (p + z * z / (2 * N)) / d, h = z * Math.sqrt(p * (1 - p) / N + z * z / (4 * N * N)) / d;
+    return [Math.max(0, c - h), Math.min(1, c + h)];
+  }
+  function iv(k, N){ var w = wilson(k, N); return f1(100 * w[0]) + '–' + f1(100 * w[1]); }
+  // How far back a comparison month is, as the live page does it: the month k months before the last, or the
+  // earliest month on the page where that is not on it, with the label saying how far back it is
+  var NUM = {2:'two',3:'three',4:'four',5:'five',6:'six',7:'seven',8:'eight',9:'nine',10:'ten',11:'eleven'};
+  function ago(k){ return k === 12 ? 'a year earlier' : k === 1 ? 'a month earlier' : (NUM[k] || k) + ' months earlier'; }
+  function back(k){
+    var last = M[n-1].st, y = +last.slice(0,4), mo = +last.slice(5,7) - k;
+    while (mo < 1) { mo += 12; y -= 1; }
+    var want = y + '-' + (mo < 10 ? '0' : '') + mo;
+    for (var i = 0; i < n; i++) if (M[i].st === want) return [i, k];
+    var f = M[0].st;
+    return [0, (+last.slice(0,4) - +f.slice(0,4)) * 12 + (+last.slice(5,7)) - (+f.slice(5,7))];
+  }
+  function majN(r){ return r.b[0] + r.b[1]; }         // AI-led and Major: major AI use in the research
+  function wrN(r){ return r.wb[0] + r.wb[1] + r.wb[2]; }   // drafted, helped write, edited the language or translated
+  function drN(r){ return r.wb[0] + r.wb[1]; }        // drafted, or helped write
+
+  // The top block's two line charts (owner, 30 November 2026), drawn as the live page's: each line a share of the
+  // month's papers, or in the number view the papers themselves with all new papers beside them
+  var LINES = {
+    lineR: ['AI in the research', [['Any AI use', 's1', useN], ['AI used in the research', 's2', resN],
+                                   ['Major AI use in the research', 'mj', majN]]],
+    lineW: ['AI in the writing', [['Any AI use', 's1', useN], ['AI helped with the writing', 's3', wrN],
+                                  ['AI drafted or helped draft the text', 's3d', drN]]]
+  };
+  var view = 'share';
+  function niceStep(x){ var m = Math.pow(10, Math.floor(Math.log10(Math.max(x, 1)))); return [1, 2, 2.5, 5, 10].map(function(c){ return c * m; }).filter(function(s){ return s >= x; })[0]; }
+  // The Hexagon-only view draws its lines from D.hexFrom (owner, 1 December 2026: "start at June 2026 (with 0's until
+  // september)"), a month with no works at 0; the other views from the page's first month.
+  function lineFrom(){
+    if (corpus === 'hex' && D.hexFrom) for (var i = 0; i < n; i++) if (M[i].st === D.hexFrom) return i;
+    return 0;
+  }
+  function lineChart(id, d){
+    var count = view === 'count', S = LINES[id][1].slice(), s0 = lineFrom(), ns = n - s0, noun = corpus === 'hex' ? 'works' : 'papers';
+    if (count) S.push([corpus === 'hex' ? 'All new works' : 'All new papers', 'tot', function(r){ return r.N; }]);
+    var W = widthOf(id), narrow = W < 600;
+    var H = narrow ? 240 : 280, L = count ? (narrow ? 50 : 58) : (narrow ? 38 : 48), R = narrow ? 12 : 18, Tp = 14, Bm = 46, iw = W - L - R, ih = H - Tp - Bm;
+    var V = S.map(function(s){ return d.m.slice(s0).map(function(r){ var k = s[2](r); return [count ? k : pct(k, r.N), k, r.N]; }); });
+    var mx = 0; V.forEach(function(v){ v.forEach(function(x){ if (x[0] > mx) mx = x[0]; }); });
+    var ymax, step;
+    if (count) { step = niceStep(mx / 4); ymax = Math.max(step, step * Math.ceil(mx / step)); }
+    else { ymax = Math.max(10, 5 * Math.ceil((mx + 1) / 5)); step = ymax > 25 ? 10 : 5; ymax = Math.min(100, step * Math.ceil(ymax / step)); }   // half the live chart's width: fewer lines; a share never above 100%
+    function X(i){ return L + iw * (i + 0.5) / ns; }
+    function Y(v){ return Tp + ih * (1 - v / ymax); }
+    var p = ['<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + LINES[id][0] + ', by month, ' + (count ? noun : 'share of the month’s ' + noun) + '">'];
+    for (var g = 0; g <= ymax + 1e-9; g += step){
+      p.push('<line class="gl" x1="' + L + '" y1="' + Y(g).toFixed(1) + '" x2="' + (W - R) + '" y2="' + Y(g).toFixed(1) + '"/>');
+      p.push('<text class="ax" x="' + (L - 9) + '" y="' + (Y(g) + 3.5).toFixed(1) + '" text-anchor="end">' + (count ? fmt(g) : g + '%') + '</text>');
+    }
+    var every = iw / ns < 34 ? 2 : 1;
+    for (var i = 0; i < ns; i++) if ((ns - 1 - i) % every === 0) p.push('<text class="ax" x="' + X(i).toFixed(1) + '" y="' + (H - Bm + 20) + '" text-anchor="middle">' + M[s0 + i].short + '</text>');
+    S.forEach(function(s, j){
+      p.push('<path class="ln ' + s[1] + '" d="' + V[j].map(function(x, i){ return (i ? 'L' : 'M') + X(i).toFixed(1) + ',' + Y(x[0]).toFixed(1); }).join(' ') + '"/>');
+      V[j].forEach(function(x, i){
+        p.push('<circle class="pt ' + s[1] + '" cx="' + X(i).toFixed(1) + '" cy="' + Y(x[0]).toFixed(1) + '" r="3"><title>' + s[0] + ', ' + M[s0 + i].label + ': '
+          + (!x[2] ? 'no ' + noun + ' this month, drawn at 0' : count ? fmt(x[1]) + ' ' + noun : f1(x[0]) + '% (' + fmt(x[1]) + ' of ' + fmt(x[2]) + ' ' + noun + ')') + '</title></circle>');
+      });
+    });
+    for (var y = 0; y < ns; y++) if (y === 0 || M[s0 + y].year !== M[s0 + y - 1].year)
+      p.push('<text class="axlabel" x="' + (X(y) - 12).toFixed(1) + '" y="' + (H - 6) + '">' + M[s0 + y].year + '</text>');
+    p.push('</svg>');
+    return p.join('');
+  }
+  function lineKey(id, last){                          // the key under a chart: one line per line, its last value in a column
+    var count = view === 'count', S = LINES[id][1].slice();
+    if (count) S.push([corpus === 'hex' ? 'All new works' : 'All new papers', 'tot', function(r){ return r.N; }]);
+    return S.map(function(s){ var k = s[2](last); return '<i class="ks ' + s[1] + '"></i><span>' + s[0] + '</span><b>' + (count ? fmt(k) : f1(pct(k, last.N)) + '%') + '</b>'; }).join('');
+  }
+  function drawLines(d){
+    ['lineR', 'lineW'].forEach(function(id){
+      put(id, function(){ return lineChart(id, d); });
+      put(id === 'lineR' ? 'legR' : 'legW', function(){ return lineKey(id, d.m[n-1]); });
+    });
+  }
+  // The three headline numbers (owner, 30 November 2026: "move share of papers/number of papers above percentage
+  // boxes, so they will also switch; and in the percentage boxes say out of how many total papers in the month"): the
+  // switch above them governs them and the line charts; each box gives the count, the month's total and the share,
+  // the large figure being the share or the count, then the month six months back where the view has one. The month
+  // itself is named once, in the tab above the boxes (owner, 30 November 2026: "make month more prominent ... can only
+  // write once rather than once per box")
+  function drawTiles(d){
+    var m = d.m, last = m[n-1], b6 = back(6), m6 = m[b6[0]], prev = b6[0] < n - 1 && m6 && m6.N > 0, count = view === 'count';
+    var of = 'of the ' + fmt(last.N) + ' ' + (corpus === 'hex' ? 'works' : 'papers');
+    [['tuse', useN], ['tres', resN], ['tmaj', majN]].forEach(function(x){
+      var k = x[1](last), p = f1(pct(k, last.N)) + '%';
+      var then = prev ? '; ' + (count ? fmt(x[1](m6)) : f1(pct(x[1](m6), m6.N)) + '%') + ' ' + ago(b6[1]) : '';
+      setF(x[0] + 'B', count ? fmt(k) : p);
+      setF(x[0] + 'S', (count ? of + ', ' + p : fmt(k) + ' ' + of) + then);
+    });
+  }
+  var lastD = null;
+  Array.prototype.forEach.call(document.querySelectorAll('.viewsw button'), function(bt){
+    bt.onclick = function(){
+      view = bt.getAttribute('data-v');
+      Array.prototype.forEach.call(document.querySelectorAll('.viewsw button'), function(x){ x.setAttribute('aria-pressed', x === bt ? 'true' : 'false'); });
+      if (lastD) { drawLines(lastD); drawTiles(lastD); }
+    };
+  });
+  function widthOf(id){ return Math.max(260, Math.min(880, document.getElementById(id).clientWidth || 880)); }
+  function put(id, f){ var el = document.getElementById(id); if (el) el.innerHTML = f(); }   // a page may leave a section out
+
+  function cn(cls, k){ return typeof cls === 'string' ? cls + (k + 1) : cls[k]; }   // a prefix, or one class per band
+  function bar(counts, N, cls, names, aria){          // one bar of all the papers, divided into bands
+    if (!N) return '<p class="note">No papers in this month.</p>';
+    var s = '';
+    for (var k = 0; k < counts.length; k++) if (counts[k])
+      s += '<span class="' + cn(cls, k) + '" style="width:' + pct(counts[k], N).toFixed(3) + '%" title="' + names[k] + ': ' + fmt(counts[k]) + ' papers, ' + f1(pct(counts[k], N)) + '%"></span>';
+    return '<div class="tbar" role="img" aria-label="' + aria + '">' + s + '</div>';
+  }
+  function fillKey(id, attr, counts, N){
+    Array.prototype.forEach.call(document.querySelectorAll('#' + id + ' [' + attr + ']'), function(el){
+      var k = counts[+el.getAttribute(attr)];
+      el.innerHTML = f1(pct(k, N)) + '%<small>' + fmt(k) + '</small>';
+    });
+  }
+  // The band charts over time begin at the page's bandsFrom month (owner, 30 November 2026: "for math band charts over
+  // time, just start from Jan 2026"); the line charts at the top keep every month
+  var from0 = 0;
+  if (D.bandsFrom) for (var f0 = 0; f0 < n; f0++) if (M[f0].st >= D.bandsFrom) { from0 = f0; break; }
+  function stack(id, d, field, cls, names, aria){     // every month from from0, each bar all of its papers
+    var W = widthOf(id), narrow = W < 600;
+    var H = narrow ? 260 : 300, L = narrow ? 38 : 48, R = narrow ? 10 : 18, Tp = 12, Bm = 46, iw = W - L - R, ih = H - Tp - Bm;
+    function Y(v){ return Tp + ih * (1 - v / 100); }
+    var p = ['<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + aria + '">'];
+    for (var g = 0; g <= 100; g += 25){
+      p.push('<line class="gl" x1="' + L + '" y1="' + Y(g).toFixed(1) + '" x2="' + (W - R) + '" y2="' + Y(g).toFixed(1) + '"/>');
+      p.push('<text class="ax" x="' + (L - 9) + '" y="' + (Y(g) + 3.5).toFixed(1) + '" text-anchor="end">' + g + '%</text>');
+    }
+    var ns = n - from0, slot = iw / ns, bw = slot * 0.72, every = slot < 34 ? 2 : 1;
+    for (var i = from0; i < n; i++){
+      var r = d.m[i], x = L + slot * (i - from0) + (slot - bw) / 2, base = 0;
+      r[field].forEach(function(c, k){
+        var v = pct(c, r.N);
+        if (c) p.push('<rect class="bd ' + cn(cls, k) + '" x="' + x.toFixed(1) + '" y="' + Y(base + v).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + (Y(base) - Y(base + v)).toFixed(1) + '"><title>' + M[i].label + ', ' + names[k] + ': ' + fmt(c) + ' papers, ' + f1(v) + '%</title></rect>');
+        base += v;
+      });
+      if ((n - 1 - i) % every === 0) p.push('<text class="ax" x="' + (x + bw / 2).toFixed(1) + '" y="' + (H - Bm + 20) + '" text-anchor="middle">' + M[i].short + '</text>');
+    }
+    for (var j = from0; j < n; j++) if (j === from0 || M[j].year !== M[j-1].year)
+      p.push('<text class="axlabel" x="' + (L + slot * (j - from0) + slot / 2 - 12).toFixed(1) + '" y="' + (H - 6) + '">' + M[j].year + '</text>');
+    p.push('</svg>');
+    return p.join('');
+  }
+
+  // The comparison's bars and their key (owner, 1 December 2026: "the color key disappears in the "By area" tab"): one
+  // class and one name per band, from the page's bands, for both; the key gives the names only, before its pointer to
+  // the definitions under Research.
+  function bbc(k){ return 'bb' + (k + 1); }
+  var ukey = document.getElementById('unitkey');
+  if (ukey) ukey.insertAdjacentHTML('afterbegin', B.map(function(name, k){ return '<span><i class="sw ' + bbc(k) + '"></i>' + name + '</span>'; }).join(''));
+  var pressed = document.querySelector('.catctl button[aria-pressed="true"]');   // the rows the page opens on
+  var catKind = pressed ? pressed.getAttribute('data-k') : 'cat', catAt = n - 1, current = 'all';
+  function catRows(){
+    var rows = D.datasets.filter(function(d){ return d.kind === catKind || (catKind === 'cat' && d.single); }).map(function(d){   // an area of one category is a category too
+      var r = series(d)[catAt]; return {d: d, r: r, k: resN(r), N: r.N};
+    }).filter(function(x){ return x.N > 0 || corpus !== 'hex'; })    // Hexagon has no works in some categories
+      .sort(function(a, b){ return pct(b.k, b.N) - pct(a.k, a.N); });
+    var all = byKey.all, ra = series(all)[catAt];
+    function row(x, cls){
+      var bars = '';
+      x.r.b.forEach(function(c, k){ if (c) bars += '<span class="' + bbc(k) + '" style="width:' + pct(c, x.N).toFixed(3) + '%" title="' + B[k] + ': ' + c + ', ' + f1(pct(c, x.N)) + '%"></span>'; });
+      var name = x.d.short || (x.d.kind === 'cat' ? x.d.cats[0] : x.d.kind === 'all' ? 'All' : x.d.name);
+      return '<span class="cn' + (x.d.key === current ? ' on' : '') + (cls ? ' ' + cls : '') + '"><button type="button" class="cnb" data-key="' + x.d.key + '" title="Show ' + x.d.name + ' above">' + name + '</button></span>'
+        + '<span class="cb' + (cls ? ' ' + cls : '') + '">' + bars + '</span>'
+        + '<span class="cnum' + (cls ? ' ' + cls : '') + '">' + fmt(x.N) + '</span>'
+        + '<span class="cv' + (cls ? ' ' + cls : '') + '">' + f1(pct(x.k, x.N)) + '%<small>' + iv(x.k, x.N) + '</small></span>';
+    }
+    return '<span class="hd l">' + (catKind === 'cat' ? D.words.unit : D.words.group) + '</span><span class="hd l bh">all its papers, by band</span><span class="hd">papers</span><span class="hd">use in research, 95% interval</span>'
+      + row({d: all, r: ra, k: resN(ra), N: ra.N}, 'all') + rows.map(function(x){ return row(x); }).join('');
+  }
+  function drawCats(){ put('catrows', catRows); }
+  var catrowsEl = document.getElementById('catrows');
+  if (catrowsEl) catrowsEl.addEventListener('click', function(e){   // a name chosen here is shown by the whole page
+    var b = e.target.closest && e.target.closest('.cnb');
+    if (!b) return;
+    ds.value = b.getAttribute('data-key'); render(ds.value);
+    var top = document.querySelector('.topblock') || document.getElementById('research');
+    if (top) top.scrollIntoView({block: 'start'});
+  });
+  var catm = document.getElementById('catm');
+  if (catm){
+    catm.innerHTML = M.map(function(m, i){ return '<option value="' + i + '">' + m.label + '</option>'; }).join('');
+    catm.value = String(n - 1);
+    catm.onchange = function(){ catAt = +catm.value; drawCats(); };
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('.catctl button'), function(bt){
+    bt.onclick = function(){
+      catKind = bt.getAttribute('data-k');
+      Array.prototype.forEach.call(document.querySelectorAll('.catctl button'), function(x){ x.setAttribute('aria-pressed', x === bt ? 'true' : 'false'); });
+      drawCats();
+    };
+  });
+
+  // The tasks chart on a fixed scale (owner, 30 November 2026, on the chart scaled to its largest task: "the task
+  // bands are misleading, for math and phys, because the top one fills the whole bar"; asked "Build the tasks chart
+  // on a fixed 0-25% scale with tick marks?": "Yes, build it"): 0 to 25% of the papers in every dataset, on both field
+  // pages and in the arXiv and the combined views, with light lines every 5% labelled once above the bars, and no
+  // track behind them. A task beyond 25% (a few categories) is drawn to the edge with a break mark, its figure beside
+  // it as always. Hexagon only, where most views pass 25% (a deposit there declares AI assistance), declares its own
+  // scale, 0 to 100% of the works, in its caption and lines.
+  function taskScale(){ return corpus === 'hex' ? {max: 100, ticks: [0, 25, 50, 75, 100], of: 'the month&rsquo;s works'}
+                                                 : {max: 25, ticks: [0, 5, 10, 15, 20, 25], of: (D.words && D.words.papersOf) || 'the month&rsquo;s papers'}; }
+  function taskBars(r){
+    var rows = RT.map(function(t, j){ return [RTNAME[t] || t, r.td[j], r.th[j]]; })
+      .filter(function(x){ return x[1] + x[2] > 0; }).sort(function(a, b){ return (b[1] + b[2]) - (a[1] + a[2]); });
+    if (!rows.length) return '<p class="note">No statement names a task in the research in this month.</p>';
+    var S = taskScale(), over = false;
+    function w(p){ return (100 * Math.max(0, Math.min(p, S.max)) / S.max).toFixed(2) + '%'; }
+    var body = rows.map(function(x){
+      var t = x[1] + x[2], pd = pct(x[1], r.N), pt = pct(t, r.N), cut = pt > S.max;
+      if (cut) over = true;
+      return '<span class="tn">' + x[0] + '</span><span class="tc"><span class="tk" title="the model did it: ' + x[1] + '; helped: ' + x[2] + '"><span class="d" style="width:' + w(pd) + '"></span><span class="h" style="width:' + (cut ? (100 - parseFloat(w(pd))).toFixed(2) + '%' : w(pt - pd)) + '"></span></span>'
+        + (cut ? '<i class="brk" aria-hidden="true"></i>' : '') + '</span>'
+        + '<span class="tv">' + f1(pt) + '%<small>' + x[1] + ' + ' + x[2] + '</small></span>';
+    }).join('');
+    var axis = '<span class="tx0"></span><span class="tax" aria-hidden="true">' + S.ticks.map(function(t, i){
+      return '<i style="left:' + (100 * t / S.max) + '%"' + (i === 0 ? ' class="a0"' : i === S.ticks.length - 1 ? ' class="a1"' : '') + '>' + t + '%</i>';
+    }).join('') + '</span><span class="tx2"></span>';
+    return '<p class="tsc">Bars on a scale of 0 to ' + S.max + '% of ' + S.of + (over ? '; a bar cut at the right goes beyond ' + S.max + '%, its figure beside it' : '') + '.</p>'
+      + '<div class="tasks" style="--tn:' + (S.ticks.length - 1) + '">' + axis + body + '</div>';
+  }
+
+  // Of the papers at AI-led and at Major in the month shown, how many say the authors verified the model's output (one
+  // sentence under the month's bands, since 30 November 2026 in place of a section with a table); the 95% interval is
+  // given where a level has fewer than VSMALL papers.
+  var VSMALL = 100;
+  function verified(r){
+    var name = ['AI-led', 'Major'], have = [0, 1].filter(function(k){ return r.b[k] > 0; });
+    if (!have.length) return 'No paper of the month is at AI-led or Major.';
+    function share(v, N){ var p = pct(v, N); return p >= 1 || !v ? Math.round(p) + '%' : 'under 1%'; }
+    function tail(v, N){
+      var w = wilson(v, N);
+      return '(' + fmt(v) + ' of ' + fmt(N) + (N < VSMALL ? '; 95% interval ' + Math.round(100 * w[0]) + '–' + Math.round(100 * w[1]) + '%' : '') + ')';
+    }
+    return have.map(function(k, i){
+      var v = r.vf[k], N = r.b[k];
+      return (i ? 'of the ' : 'Of the ') + name[k] + ' papers, ' + share(v, N) + (i ? ' ' : ' say the authors verified the model’s output ') + tail(v, N);
+    }).join('; ') + '. A statement that says nothing about checking is counted as not saying so.';
+  }
+
+  // The tab Models (owner, 1 December 2026: "Yes, draft it", relayed by the session "new AI-use site"): the models the
+  // statements of use name, by developer, from each month's md (ai_use_page_bands.MD_LEN: papers with a statement of
+  // use; naming no developer's model; of those a product only; one developer; two or more; open weight or local; per
+  // developer named; per developer named alone; any of the other developers; one of them alone). Always the arXiv
+  // papers (m), whatever the corpus; a selection with fewer than D.models.small papers naming a developer gives counts.
+  var MDL = D.models, MK = MDL ? MDL.labels.length : 0;
+  function mdShare(k, N, small){ return small ? fmt(k) : f1(pct(k, N)) + '%'; }
+  function mdRows(v, small){
+    var named = v[3] + v[4], shown = MDL.shown, rows = [];
+    for (var j = 0; j < shown; j++) rows.push([MDL.labels[j], v[6 + j], v[6 + MK + j], '']);
+    var oth = [];
+    for (var k = shown; k < MK; k++) if (v[6 + k]) oth.push(MDL.labels[k] + ' ' + fmt(v[6 + k]));
+    rows.push(['Other developers', v[6 + 2 * MK], v[7 + 2 * MK], oth.length ? oth.join(', ') : 'none named']);
+    // The two columns (owner, 1 December 2026: "Yes, named and sole"): named, the figure the bar shows, first; sole
+    // second; what they mean said once, directly under their heads. No interval (owner, the same day: "get rid of 95%
+    // interval").
+    var h = '<span class="hd l">developer</span><span class="hd l bh">share of the papers naming a developer</span>'
+      + '<span class="hd">named</span><span class="hd">sole</span>'
+      + '<span class="mdhelp">' + (small
+        ? '<b>named</b>: the papers naming this developer, alone or with others; <b>sole</b>: those naming this developer and no other.'
+        : '<b>named</b>: the share of the papers naming a developer that name this one, alone or with others; <b>sole</b>: the share that name this developer and no other.')
+      + '</span>';
+    return h + rows.map(function(x){
+      var p = pct(x[1], named);
+      return '<span class="cn">' + x[0] + '</span>'
+        + '<span class="cb">' + (small || !x[1] ? '' : '<span class="mdo" style="width:' + p.toFixed(2) + '%"></span>') + '</span>'
+        + '<span class="cnum">' + mdShare(x[1], named, small) + '</span>'
+        + '<span class="cv">' + mdShare(x[2], named, small) + '</span>'
+        + (x[3] ? '<span class="mdoth">' + x[3] + '</span>' : '');
+    }).join('');
+  }
+  var MDS = [['OpenAI', 's1', 6], ['Anthropic', 's2', 7], ['Google', 's3', 8], ['Two or more developers', 's4', 4]];
+  function mdLine(m){
+    var s0 = 0; for (var i = 0; i < n; i++) if (M[i].st === MDL.start) { s0 = i; break; }
+    var W = widthOf('mdline'), narrow = W < 600, H = narrow ? 240 : 280, L = narrow ? 38 : 48, R = narrow ? 12 : 18, Tp = 14, Bm = 46,
+        iw = W - L - R, ih = H - Tp - Bm, ns = n - s0;
+    var V = MDS.map(function(s){ return m.slice(s0).map(function(r){ var den = r.md[3] + r.md[4];
+      return den >= MDL.small ? [pct(r.md[s[2]], den), r.md[s[2]], den] : null; }); });
+    var mx = 0, any = false;
+    V.forEach(function(v){ v.forEach(function(x){ if (x) { any = true; if (x[0] > mx) mx = x[0]; } }); });
+    if (!any) return '<p class="note">No month of this selection has ' + MDL.small + ' or more papers naming a developer.</p>';
+    var step = mx > 50 ? 20 : 10, ymax = Math.max(step, step * Math.ceil(mx / step));
+    function X(i){ return L + iw * (i + 0.5) / ns; }
+    function Y(v){ return Tp + ih * (1 - v / ymax); }
+    var p = ['<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Developers named, by month, share of the month’s papers naming a developer">'];
+    for (var g = 0; g <= ymax + 1e-9; g += step){
+      p.push('<line class="gl" x1="' + L + '" y1="' + Y(g).toFixed(1) + '" x2="' + (W - R) + '" y2="' + Y(g).toFixed(1) + '"/>');
+      p.push('<text class="ax" x="' + (L - 9) + '" y="' + (Y(g) + 3.5).toFixed(1) + '" text-anchor="end">' + g + '%</text>');
+    }
+    var every = iw / ns < 34 ? 2 : 1;
+    for (var t = 0; t < ns; t++) if ((ns - 1 - t) % every === 0) p.push('<text class="ax" x="' + X(t).toFixed(1) + '" y="' + (H - Bm + 20) + '" text-anchor="middle">' + M[s0 + t].short + '</text>');
+    MDS.forEach(function(s, j){
+      var d = '', on = false;
+      V[j].forEach(function(x, t){ if (!x) { on = false; return; } d += (on ? 'L' : 'M') + X(t).toFixed(1) + ',' + Y(x[0]).toFixed(1) + ' '; on = true; });
+      if (d) p.push('<path class="ln ' + s[1] + '" d="' + d.trim() + '"/>');
+      V[j].forEach(function(x, t){ if (x) p.push('<circle class="pt ' + s[1] + '" cx="' + X(t).toFixed(1) + '" cy="' + Y(x[0]).toFixed(1) + '" r="3"><title>' + s[0] + ', ' + M[s0 + t].label + ': ' + f1(x[0]) + '% (' + fmt(x[1]) + ' of ' + fmt(x[2]) + ' papers naming a developer)</title></circle>'); });
+    });
+    for (var y = 0; y < ns; y++) if (y === 0 || M[s0 + y].year !== M[s0 + y - 1].year)
+      p.push('<text class="axlabel" x="' + (X(y) - 12).toFixed(1) + '" y="' + (H - 6) + '">' + M[s0 + y].year + '</text>');
+    p.push('</svg>');
+    return p.join('');
+  }
+  function drawModels(d0){
+    if (!MDL || !document.getElementById('models')) return;
+    var hx = document.getElementById('models-hex'); if (hx) hx.hidden = corpus === 'arxiv';
+    var m = d0.m, v = m[n-1].md, use = v[0], named = v[3] + v[4], small = named < MDL.small;
+    setF('mdN', fmt(use));
+    setF('mdzero', use ? (small ? fmt(v[1]) + ' of ' + fmt(use) : f1(pct(v[1], use)) + '%') : 'none');
+    put('mdbar', function(){ return use ? bar([v[1], v[3], v[4]], use, ['bb8', 'mdo', 'mdt'],
+      ['names no developer’s model', 'names one developer’s models', 'names two or more developers’'], 'The papers with a statement of use, by the developers they name') : ''; });
+    var sh = function(k){ return small ? fmt(k) : f1(pct(k, use)) + '% (' + fmt(k) + ')'; };
+    put('mdsplit', function(){ return !use ? 'No paper of this selection has a statement of use in this month.'
+      : 'Of the ' + fmt(use) + ' papers, ' + sh(v[1]) + ' name no developer’s model (' + fmt(v[2]) + ' of them name only a product, such as Grammarly or DeepL); '
+        + sh(v[3]) + ' name one developer’s models, and ' + sh(v[4]) + ' name two or more developers’.'
+        + (small && use ? ' Fewer than ' + MDL.small + ' papers here name a developer, so the rows below give counts, not percentages.' : ''); });
+    put('mdrows', function(){ return named ? mdRows(v, small) : '<p class="note">No paper of this selection names a developer in this month.</p>'; });
+    put('mdopen', function(){ return use ? (small ? fmt(v[5]) + ' of the ' + fmt(use) : f1(pct(v[5], use)) + '% (' + fmt(v[5]) + ') of the ' + fmt(use))
+      + ' papers name an open-weight family (Llama, DeepSeek, Qwen, Mistral, Gemma) or a model run locally.' : ''; });
+    var startLab = ''; for (var i = 0; i < n; i++) if (M[i].st === MDL.start) startLab = M[i].label;
+    put('mdcap', function(){ return d0.name.charAt(0).toUpperCase() + d0.name.slice(1) + ' · each line a share of the month’s papers naming a developer, from ' + startLab
+      + ', the first month in which ' + MDL.min + ' or more papers of the whole field name one; a month in which fewer than ' + MDL.small + ' papers of the selection name a developer has no point'; });
+    put('mdline', function(){ return mdLine(m); });
+    var last = m[n-1].md, lden = last[3] + last[4];
+    put('mdleg', function(){ return MDS.map(function(s){ return '<i class="ks ' + s[1] + '"></i><span>' + s[0] + '</span><b>'
+      + (lden >= MDL.small ? f1(pct(last[s[2]], lden)) + '%' : '–') + '</b>'; }).join(''); });
+  }
+
+  function cnt(k, N, cls){ return '<td class="num' + (cls ? ' ' + cls : '') + '">' + fmt(k) + '<small>(' + f1(pct(k, N)) + '%)</small></td>'; }
+  var shown = {};
+  function trim(sel){
+    var body = document.getElementById(sel.getAttribute('data-for')), k = shown[sel.getAttribute('data-for')];
+    var tr = body.getElementsByTagName('tr'), btn = sel.getElementsByTagName('button');
+    for (var i = 0; i < tr.length; i++) tr[i].hidden = k > 0 && parseInt(tr[i].getAttribute('data-k'), 10) >= k;
+    for (var j = 0; j < btn.length; j++) btn[j].setAttribute('aria-pressed', parseInt(btn[j].getAttribute('data-n'), 10) === k ? 'true' : 'false');
+  }
+  var sels = document.getElementsByClassName('msel');
+  for (var s = 0; s < sels.length; s++) (function(sel){
+    shown[sel.getAttribute('data-for')] = 6;
+    var btn = sel.getElementsByTagName('button');
+    for (var b = 0; b < btn.length; b++) btn[b].onclick = function(){ shown[sel.getAttribute('data-for')] = parseInt(this.getAttribute('data-n'), 10); trim(sel); };
+  })(sels[s]);
+
+  var desc = document.getElementById('ds-desc'), small = document.getElementById('ds-small');
+  var smallText = small.innerHTML;
+  function render(key){
+    var d0 = byKey[key] || byKey.all;
+    var d = {key: d0.key, kind: d0.kind, name: d0.name, cats: d0.cats, area: d0.area, m: series(d0)}, m = d.m, last = m[n-1];
+    setF('corpusname', {arxiv: 'arXiv', both: 'arXiv and Hexagon', hex: 'Hexagon'}[corpus]);
+    setF('h1corpus', {arxiv: 'arXiv', both: 'arXiv and Hexagon', hex: 'Hexagon'}[corpus]);   // the title follows the corpus
+    setF('h1noun', corpus === 'hex' ? 'works' : 'papers');
+    current = d.key;
+    setF('dsname', d.name);
+    setF('dsnameC', d.name.charAt(0).toUpperCase() + d.name.slice(1));   // the captions of the charts that follow Showing
+    var tot = 0, subs = 0, uns = 0, unsmax = 0;
+    m.forEach(function(r){ tot += r.N; subs += r.S; uns += r.S - r.N; unsmax = Math.max(unsmax, r.S - r.N); });
+    setF('tot', fmt(tot)); setF('subs', fmt(subs)); setF('unscored', fmt(uns)); setF('unscoredmax', unsmax);
+    setF('lastm', M[n-1].label); setF('N1', fmt(last.N));
+    // The three headline numbers, each with the month six months back (owner, 30 November 2026: "a year is too long
+    // now"; six months, so that it moves with each new month). The sentence under the title that repeated them is gone
+    // (owner, 30 November 2026: "drop first statistic sentences under titles of each page")
+    lastD = d; drawLines(d); drawTiles(d);
+    if (desc){                                         // a page that still describes the choice under the bar
+      var t = desc.getAttribute('data-' + d.kind);
+      desc.textContent = t.replace('{name}', d.name).replace('{area}', d.area || '')
+        .replace('{cats}', d.cats.map(function(c){ return D.catLabels[c]; }).join(', '));
+    }
+    var withN = m.filter(function(r){ return r.N > 0; }).length || 1;   // Hexagon's works begin in its first month
+    var avg = Math.round(tot / withN);
+    small.hidden = !((D.smallKinds || ['cat']).indexOf(d.kind) >= 0 && avg < D.small);   // physics: small areas too
+    small.innerHTML = smallText.replace('{n}', avg);
+
+    put('bandbar', function(){ return bar(last.b, last.N, 'bb', B, 'The month’s papers, by band'); });
+    fillKey('bandkey', 'data-b', last.b, last.N);
+    put('bandmonths', function(){ return stack('bandmonths', d, 'b', 'bb', B, 'Papers by band, month by month'); });
+    drawCats();
+    put('taskbars', function(){ return taskBars(last); });
+    put('wbandbar', function(){ return bar(last.wb, last.N, D.wcls, WB, 'The month’s papers, by writing band'); });
+    fillKey('wbandkey', 'data-w', last.wb, last.N);
+    put('wbandmonths', function(){ return stack('wbandmonths', d, 'wb', D.wcls, WB, 'Papers by writing band, month by month'); });
+    put('verif', function(){ return verified(last); });
+    drawModels(d0);
+
+    var r3 = [], r4 = [], phone = window.matchMedia && window.matchMedia('(max-width:640px)').matches;
+    for (var i = 0; i < n; i++){
+      if (!m[i].N) continue;                           // a month with no works (Hexagon before its first month)
+      var r = m[i], k = n - 1 - i, lab = phone ? M[i].short + ' ' + M[i].year : M[i].label, u = useN(r);
+      var row = '<tr data-k="' + k + '"><th scope="row">' + lab + '</th><td class="num">' + fmt(r.N) + '</td><td class="num sep">' + fmt(u) + '</td>';
+      for (var q = 0; q < 6; q++) row += cnt(r.b[q], u, q === 0 ? 'sep' : '');
+      r3.push(row + cnt(r.b[6], r.N, 'sep') + cnt(r.b[7], r.N) + '</tr>');
+      var row4 = '<tr data-k="' + k + '"><th scope="row">' + lab + '</th><td class="num">' + fmt(r.N) + '</td><td class="num sep">' + fmt(u) + '</td>';
+      for (var w = 0; w < WB.length - 2; w++) row4 += cnt(r.wb[w], u, w === 0 ? 'sep' : '');
+      r4.push(row4 + '</tr>');
+    }
+    put('tb3', function(){ return r3.join(''); });
+    put('tb4', function(){ return r4.join(''); });
+    for (var x = 0; x < sels.length; x++) trim(sels[x]);
+  }
+  var ds = document.getElementById('ds');
+  ds.onchange = function(){ render(ds.value); };
+  if (D.hexMonths && D.hexMonths.length){             // the months Hexagon's works cover, named once
+    var hl = D.hexMonths.map(function(st){ for (var i = 0; i < n; i++) if (M[i].st === st) return M[i]; });
+    setF('hexrange', hl.length === 2 && hl[0].year === hl[1].year ? hl[0].label.split(' ')[0] + ' and ' + hl[1].label
+         : hl.map(function(x){ return x.label; }).join(', '));
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('.corpsw button'), function(bt){
+    bt.onclick = function(){
+      corpus = bt.getAttribute('data-c');
+      document.body.setAttribute('data-corpus', corpus);
+      Array.prototype.forEach.call(document.querySelectorAll('.corpsw button'), function(x){ x.setAttribute('aria-pressed', x === bt ? 'true' : 'false'); });
+      render(ds.value);
+    };
+  });
+  ds.value = 'all';
+  render('all');
+  var wide = document.querySelector('.wrap') || document.body;   // a chart in a hidden tab has no width of its own
+  var drawnAt = wide.clientWidth, rs = null;
+  window.addEventListener('resize', function(){
+    clearTimeout(rs);
+    rs = setTimeout(function(){
+      var w = wide.clientWidth;
+      if (w !== drawnAt) { drawnAt = w; render(ds.value); }
+    }, 150);
+  });
+  function openAt(hash){
+    var t = hash && hash.length > 1 && document.getElementById(hash.slice(1)), dt = t && (t.querySelector('details.sec') || t.closest('details'));
+    if (dt) dt.open = true;
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('a[href^="#"]'), function(a){ a.addEventListener('click', function(){ openAt(a.getAttribute('href')); }); });
+  openAt(location.hash);
+  window.addEventListener('hashchange', function(){ openAt(location.hash); });   // a fragment reached within the page
+
+  // The detail one part at a time (owner, 30 November 2026: "only show research or writing or area/category comparison
+  // at a time with toggle?"; asked "Build both: one key under the two charts, and four tabs for the detail?": "Yes,
+  // build both"). Four tabs under In detail, the page opening on the first. Without this script, and in print, the
+  // four parts are one after another, each under its heading (style_draft.css). The address records the tab (#research,
+  // #tasks, #writing, #units, the fragments the jump links used before), so a link opens it and Back steps through the
+  // tabs; a fragment inside a part opens that part. The tabs choose what is displayed; the control bar filters the data.
+  var TABS = Array.prototype.slice.call(document.querySelectorAll('.tabs [role="tab"]'));
+  if (TABS.length){
+    var panel = function(t){ return document.getElementById(t.getAttribute('aria-controls')); };
+    document.querySelector('.tabs').hidden = false;
+    document.body.classList.add('tabbed');
+    TABS.forEach(function(t){
+      var p = panel(t);
+      p.setAttribute('role', 'tabpanel'); p.setAttribute('aria-labelledby', t.id); p.tabIndex = 0;
+    });
+    var selected = function(){ for (var i = 0; i < TABS.length; i++) if (TABS[i].getAttribute('aria-selected') === 'true') return TABS[i]; };
+    var show = function(tab){
+      var was = selected();
+      TABS.forEach(function(t){
+        var on = t === tab;
+        t.setAttribute('aria-selected', on ? 'true' : 'false'); t.tabIndex = on ? 0 : -1; panel(t).hidden = !on;
+      });
+      if (was !== tab || !show.done) render(ds.value);   // charts drawn while their tab was hidden take its width now
+      show.done = true;
+      var bar = tab.parentNode, tr = tab.getBoundingClientRect(), br = bar.getBoundingClientRect();   // at phone width the
+      if (tr.right > br.right) bar.scrollLeft += tr.right - br.right + 12;                            // row scrolls sideways:
+      else if (tr.left < br.left) bar.scrollLeft -= br.left - tr.left + 12;                           // keep the chosen tab in view
+    };
+    var tabOf = function(hash){                          // the tab whose part is, or holds, the fragment's target
+      var el = hash && hash.length > 1 && document.getElementById(decodeURIComponent(hash.slice(1)));
+      if (!el) return null;
+      for (var i = 0; i < TABS.length; i++){ var p = panel(TABS[i]); if (p === el || p.contains(el)) return TABS[i]; }
+      return null;
+    };
+    var fromAddress = function(){
+      var t = tabOf(location.hash);
+      if (t) show(t);
+      else if (!location.hash || location.hash.length < 2) show(TABS[0]);   // a fragment outside the tabs keeps the tab
+    };
+    TABS.forEach(function(t, i){
+      t.addEventListener('click', function(){
+        if (t.getAttribute('aria-selected') === 'true') return;
+        history.pushState(null, '', '#' + t.getAttribute('aria-controls'));
+        show(t);
+      });
+      t.addEventListener('keydown', function(e){
+        var j = {ArrowRight: (i + 1) % TABS.length, ArrowLeft: (i + TABS.length - 1) % TABS.length, Home: 0, End: TABS.length - 1}[e.key];
+        if (j === undefined) return;
+        e.preventDefault(); TABS[j].click(); TABS[j].focus();
+      });
+    });
+    window.addEventListener('popstate', fromAddress);
+    window.addEventListener('hashchange', fromAddress);
+    if (!tabOf(location.hash)) show(TABS[0]); else fromAddress();
+  }
+})();
+</script>
+</body>
+</html>
